@@ -115,8 +115,8 @@ TEXTS = {
         "badge_mission": "MISSÃO ATUAL",
         "badge_contact": "CONTATO",
         "tagline_title": "BACKEND E FULL STACK  /  RECIFE, BRASIL",
-        "tagline_text": "Estudante de Sistemas de Informação no CIn-UFPE. Construo sistemas escaláveis e plataformas de FinTech, e procuro um time onde criatividade e boa engenharia andam juntas.",
-        "alt_tagline": "Backend e Full Stack em Recife. Estudante de Sistemas de Informação no CIn-UFPE que constrói sistemas escaláveis e plataformas de FinTech e procura um time onde criatividade e boa engenharia andam juntas.",
+        "tagline_text": "Estudante de Sistemas de Informação no CIn-UFPE. Construo sistemas escaláveis e plataformas de FinTech com Clean Architecture, onde criatividade e boa engenharia andam juntas.",
+        "alt_tagline": "Backend e Full Stack em Recife. Estudante de Sistemas de Informação no CIn-UFPE que constrói sistemas escaláveis e plataformas de FinTech com Clean Architecture, onde criatividade e boa engenharia andam juntas.",
         "mission_blurbs": {
             "meridian-wealth": "Gestão de patrimônio com análise quantitativa e geolocalização de ativos reais. Java 21 e Spring Boot.",
             "FleetTrack-Realtime": "Telemetria de frota em tempo real em Go: RabbitMQ, geofences, TimescaleDB e dashboard web.",
@@ -253,8 +253,8 @@ TEXTS = {
         "badge_mission": "CURRENT MISSION",
         "badge_contact": "CONTACT",
         "tagline_title": "BACKEND AND FULL STACK  /  RECIFE, BRAZIL",
-        "tagline_text": "Information Systems student at CIn-UFPE. I build scalable systems and FinTech platforms, and I'm looking for a team where creativity and solid engineering go together.",
-        "alt_tagline": "Backend and Full Stack in Recife. Information Systems student at CIn-UFPE who builds scalable systems and FinTech platforms and is looking for a team where creativity and solid engineering go together.",
+        "tagline_text": "Information Systems student at CIn-UFPE. I build scalable systems and FinTech platforms with Clean Architecture, where creativity and solid engineering go hand in hand.",
+        "alt_tagline": "Backend and Full Stack in Recife. Information Systems student at CIn-UFPE who builds scalable systems and FinTech platforms with Clean Architecture, where creativity and solid engineering go hand in hand.",
         "mission_blurbs": {
             "meridian-wealth": "Wealth management with quantitative analysis and real-asset geolocation. Java 21 and Spring Boot.",
             "FleetTrack-Realtime": "Real-time fleet telemetry in Go: RabbitMQ, geofences, TimescaleDB and a web dashboard.",
