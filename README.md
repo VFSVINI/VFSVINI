@@ -4,6 +4,8 @@
 
 <br/>
 
+<img src="assets/tagline.svg" alt="Backend e Full Stack em Recife. Estudante de Sistemas de Informação no CIn-UFPE que constrói sistemas escaláveis e plataformas de FinTech e procura um time onde criatividade e boa engenharia andam juntas." width="100%"/>
+
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="LinkedIn de Vinícius França" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="Seguidores" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-followers.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=repositories"><img alt="Esquadrão: CIn-UFPE" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-squadron.svg"/></a>

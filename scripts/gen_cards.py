@@ -217,7 +217,7 @@ REPO_Q = "query($o:String!,$n:String!){repository(owner:$o,name:$n){name descrip
 def missions():
     for i, name in enumerate(MISSIONS):
         r = gs.gql(REPO_Q, o=gs.USER, n=name)["repository"]
-        desc = r["description"] or T["mission_fallback"]
+        desc = T["mission_blurbs"].get(name) or r["description"] or T["mission_fallback"]
         lang = r["primaryLanguage"] or {"name": "Unknown", "color": "#8b949e"}
         w, h = 440, 132
         inner = [text_path(JEDI, r["name"].upper(), 17, 2, 26, 44, YELLOW, max_w=w - 52)]
