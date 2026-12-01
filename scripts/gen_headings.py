@@ -49,8 +49,35 @@ def footer():
     (OUT / "footer.svg").write_text(svg, encoding="utf-8")
 
 
+def tagline():
+    """Faixa de apresentacao logo abaixo da abertura: cargo e uma frase sobre quem sou e o que procuro."""
+    max_w = W - 90
+    lines, cur = [], ""
+    for word in T["tagline_text"].split():
+        trial = f"{cur} {word}".strip()
+        if text_width(GOTHIC, trial, 16, 0.5) <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    lines.append(cur)
+    h = 66 + 24 * len(lines)
+    body = "".join(text_path(GOTHIC, ln, 16, 0.5, 45, 74 + i * 24, "#CFD8FF") for i, ln in enumerate(lines))
+    title = text_path(JEDI, T["tagline_title"], 19, 4, 45, 42, YELLOW, max_w=max_w, extra='filter="url(#hg)"')
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" aria-label="{escape(T["alt_tagline"])}">
+<rect width="{W}" height="{h}" rx="12" fill="url(#hb)"/>{DEFS}
+<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="12" fill="none" stroke="{YELLOW}" stroke-opacity="0.35"/>
+<path d="M22 24l8 4.6v9.2L22 42.4l-8-4.6v-9.2z" fill="none" stroke="{CYAN}" stroke-width="1.5"/><circle cx="22" cy="33.2" r="2.3" fill="{CYAN}"/>
+{title}
+{body}
+</svg>
+"""
+    (OUT / "tagline.svg").write_text(svg, encoding="utf-8")
+
+
 if __name__ == "__main__":
     for slug, title in HEADINGS:
         heading(slug, title)
+    tagline()
     footer()
     print("ok:", ", ".join(f"h-{s}" for s, _ in HEADINGS), "footer")

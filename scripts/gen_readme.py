@@ -20,6 +20,8 @@ def build():
 
 <br/>
 
+<img src="assets/tagline.svg" alt="{T["alt_tagline"]}" width="100%"/>
+
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="{T["alt_linkedin"]}" src="{RAW}/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="{T["alt_followers"]}" src="{RAW}/badge-followers.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=repositories"><img alt="{T["alt_squadron"]}" src="{RAW}/badge-squadron.svg"/></a>
