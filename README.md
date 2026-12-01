@@ -4,6 +4,7 @@
 
 <br/>
 
+<a href="https://www.linkedin.com/in/vfsvini/"><img alt="LinkedIn de Vinícius França" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="Seguidores" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-followers.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=repositories"><img alt="Esquadrão: CIn-UFPE" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-squadron.svg"/></a>
 <a href="https://github.com/VFSVINI/meridian-wealth"><img alt="Missão atual: meridian-wealth" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-mission.svg"/></a>

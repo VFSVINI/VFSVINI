@@ -143,14 +143,15 @@ class Fighter:
     def pos_off(self):
         return [(t, x - self.bx, y) for t, x, y in self.pos]
 
-    def render(self, body):
+    def render(self, body, glow="", rim="rimBlue", pool="#4bd5ee"):
         shadow = a_translate([(t, x - self.bx, 0) for t, x, y in self.pos])
         return f"""<g transform="translate({self.bx} {GROUND})">
-<g>{shadow}<ellipse cx="0" cy="2" rx="{_f(self.sc * 52)}" ry="5" fill="#000" opacity="0.55"/></g>
+<g>{shadow}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="{pool}" opacity="0.2" filter="url(#bl)"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
 <g>{a_translate(self.pos_off())}
 <g>{a_rotate(self.flip, 0, self.cy)}
 <g>{a_facing(self.face_f, self.sc, self.n)}
-{body}
+<g filter="url(#{rim})">{body}</g>
+{glow}
 </g></g></g></g>"""
 
 
@@ -194,7 +195,6 @@ def body_obi(arm):
 <rect x="24" y="-147" width="28" height="10" rx="5" fill="#c9ab78"/>
 <circle cx="54" cy="-142" r="6" fill="#efc9a0"/>
 <rect x="52" y="-145" width="16" height="6" rx="1.5" fill="#9aa3b2"/><rect x="58" y="-145" width="2" height="6" fill="#4a5160"/>
-{blade(68, -142, 5.5, 88, "#5ab8ff", "#e6f4ff")}
 </g>"""
 
 
@@ -222,7 +222,6 @@ def body_vader(arm):
 <rect x="-74" y="-141" width="30" height="10" rx="5" fill="#101018" stroke="#1c1c28"/>
 <circle cx="-76" cy="-136" r="5.5" fill="#0c0c12" stroke="#1c1c28"/>
 <rect x="-94" y="-139" width="16" height="6" rx="1.5" fill="#9aa3b2"/><rect x="-88" y="-139" width="2" height="6" fill="#4a5160"/>
-{blade(-94, -136, 5.5, 100, "#ff2a2a", "#ffe3e3", direction=-1)}
 </g>"""
 
 
@@ -245,7 +244,6 @@ def body_yoda(arm):
 <rect x="12" y="-50" width="26" height="8" rx="4" fill="{robe}"/>
 <circle cx="40" cy="-46" r="4.5" fill="{skin}"/>
 <rect x="36" y="-49" width="16" height="6" rx="1.5" fill="#9aa3b2"/><rect x="42" y="-49" width="2" height="6" fill="#4a5160"/>
-{blade(52, -46, 5, 60, "#4cff4c", "#e6ffe6")}
 </g>"""
 
 
@@ -257,7 +255,6 @@ def body_emperor(arm, arm2):
 <rect x="-50" y="-135" width="26" height="10" rx="5" fill="{robe}" stroke="{robe_d}"/>
 <circle cx="-52" cy="-130" r="5" fill="{pale}"/>
 <rect x="-68" y="-133" width="16" height="6" rx="1.5" fill="#7d8594"/><rect x="-62" y="-133" width="2" height="6" fill="#2a2f39"/>
-{blade(-68, -130, 5, 70, "#ff2a2a", "#ffe3e3", direction=-1)}
 </g>
 <path d="M-30 -132C-40 -176 -12 -194 0 -194C12 -194 40 -176 30 -132Z" fill="#0a0a10"/>
 <ellipse cx="-4" cy="-150" rx="15" ry="19" fill="{pale}"/>
@@ -273,6 +270,38 @@ def body_emperor(arm, arm2):
 <circle cx="-48" cy="-124" r="5.5" fill="{pale}"/>
 <path d="M-52 -128L-58 -131M-53 -124L-60 -125M-52 -120L-58 -118" stroke="{pale}" stroke-width="2" stroke-linecap="round"/>
 </g>"""
+
+
+
+# ---------------------------------------------------------------- camada de brilho (nao escurece)
+def glow_obi(arm):
+    return f'<g>{a_rotate(arm, 24, -142)}{blade(68, -142, 5.5, 88, "#5ab8ff", "#e6f4ff")}</g>'
+
+
+def glow_vader(arm):
+    leds = (
+        '<circle cx="-9" cy="-118" r="3.2" fill="#ff3b3b"><animate attributeName="opacity" values="1;0.2;1" dur="1.1s" repeatCount="indefinite"/></circle>'
+        '<circle cx="0" cy="-118" r="3.2" fill="#4bd5ee"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.7s" repeatCount="indefinite"/></circle>'
+        '<circle cx="9" cy="-118" r="3.2" fill="#4cff4c"><animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite"/></circle>'
+    )
+    lens = (
+        '<ellipse cx="-11" cy="-184" rx="5" ry="2.4" fill="#ff3a2a" opacity="0.55" filter="url(#bl)" transform="rotate(12 -11 -184)"/>'
+        '<ellipse cx="11" cy="-184" rx="5" ry="2.4" fill="#ff3a2a" opacity="0.55" filter="url(#bl)" transform="rotate(-12 11 -184)"/>'
+    )
+    return f'<g>{a_rotate(arm, -44, -136)}{blade(-94, -136, 5.5, 100, "#ff2a2a", "#ffe3e3", direction=-1)}</g>{leds}{lens}'
+
+
+def glow_yoda(arm):
+    return f'<g>{a_rotate(arm, 12, -46)}{blade(52, -46, 5, 60, "#4cff4c", "#e6ffe6")}</g>'
+
+
+def glow_emperor(arm):
+    eyes = (
+        '<ellipse cx="-11" cy="-153" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
+        '<ellipse cx="3" cy="-153" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
+        '<ellipse cx="-11" cy="-153" rx="3" ry="1.6" fill="#ffe27a"/><ellipse cx="3" cy="-153" rx="3" ry="1.6" fill="#ffe27a"/>'
+    )
+    return f'<g>{a_rotate(arm, -24, -130)}{blade(-68, -130, 5, 70, "#ff2a2a", "#ffe3e3", direction=-1)}</g>{eyes}'
 
 
 # ====================================================================== efeitos
@@ -492,10 +521,10 @@ def build():
     bolts, tip_flicker = choreograph(obi, vader, yoda, emp, rng)
 
     bodies = [
-        obi.render(body_obi(obi.alpha)),
-        vader.render(body_vader(vader.alpha)),
-        yoda.render(body_yoda(yoda.alpha)),
-        emp.render(body_emperor(emp.alpha, emp.alpha2)),
+        obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee"),
+        vader.render(body_vader(vader.alpha), glow_vader(vader.alpha), "rimRed", "#ff3a3a"),
+        yoda.render(body_yoda(yoda.alpha), glow_yoda(yoda.alpha), "rimGreen", "#4cff4c"),
+        emp.render(body_emperor(emp.alpha, emp.alpha2), glow_emperor(emp.alpha), "rimRed", "#ff3a3a"),
     ]
     sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
     big_hits = [(t, big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 1.5), (3.8, 0.6)]
@@ -504,6 +533,14 @@ def build():
 <title>{T["alt_duel"]}</title>
 <defs>
 <filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
+<filter id="rimBlue" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.13 0 0 0 0  0 0.17 0 0 0  0 0 0.28 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#7fdcff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
+<filter id="rimGreen" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.12 0 0 0 0  0 0.22 0 0 0  0 0 0.14 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#8dff96" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
+<filter id="rimRed" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.26 0 0 0 0  0 0.11 0 0 0  0 0 0.13 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#ff6a52" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
+<linearGradient id="colG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1730"/><stop offset="1" stop-color="#070b18"/></linearGradient>
+<linearGradient id="fogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8fd8" stop-opacity="0"/><stop offset="1" stop-color="#6f8fd8" stop-opacity="0.22"/></linearGradient>
+<linearGradient id="shaftB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4bd5ee" stop-opacity="0.16"/><stop offset="1" stop-color="#4bd5ee" stop-opacity="0"/></linearGradient>
+<linearGradient id="shaftR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a3a" stop-opacity="0.16"/><stop offset="1" stop-color="#ff3a3a" stop-opacity="0"/></linearGradient>
+
 <radialGradient id="spark"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#ffe81f"/><stop offset="1" stop-color="#ffe81f" stop-opacity="0"/></radialGradient>
 <linearGradient id="streak" x1="0" x2="1"><stop offset="0" stop-color="#9fd8ff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></linearGradient>
 <linearGradient id="bgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050c"/><stop offset="1" stop-color="#101a3a"/></linearGradient>
@@ -520,6 +557,7 @@ def build():
 <ellipse cx="150" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="320" cy="262" rx="150" ry="85" fill="url(#glowR)"/>
 <ellipse cx="610" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="770" cy="262" rx="150" ry="85" fill="url(#glowR)"/>
 {starfield(rng, 90)}
+<circle cx="118" cy="62" r="50" fill="#0b1633" stroke="#2c4fa8" stroke-opacity="0.55" stroke-width="1.5"/><circle cx="104" cy="52" r="46" fill="#0f2150" opacity="0.5"/><rect x="14" y="44" width="30" height="246" fill="url(#colG)" opacity="0.92"/><rect x="92" y="72" width="22" height="218" fill="url(#colG)" opacity="0.92"/><rect x="176" y="52" width="28" height="238" fill="url(#colG)" opacity="0.92"/><rect x="268" y="82" width="20" height="208" fill="url(#colG)" opacity="0.92"/><rect x="376" y="38" width="34" height="252" fill="url(#colG)" opacity="0.92"/><rect x="468" y="76" width="22" height="214" fill="url(#colG)" opacity="0.92"/><rect x="556" y="48" width="30" height="242" fill="url(#colG)" opacity="0.92"/><rect x="654" y="86" width="22" height="204" fill="url(#colG)" opacity="0.92"/><rect x="742" y="42" width="34" height="248" fill="url(#colG)" opacity="0.92"/><rect x="836" y="68" width="26" height="222" fill="url(#colG)" opacity="0.92"/><polygon points="140,0 200,0 300,290 70,290" fill="url(#shaftB)"/><polygon points="720,0 780,0 880,290 650,290" fill="url(#shaftR)"/><rect x="0" y="150" width="900" height="140" fill="url(#fogG)"/>
 <rect x="0" y="{GROUND + 1}" width="{W}" height="2" fill="url(#floorD)"/>
 <line x1="470" y1="70" x2="470" y2="{GROUND}" stroke="#2a3a6b" stroke-opacity="0.4" stroke-dasharray="3 7"/>
 {"".join(bodies)}
