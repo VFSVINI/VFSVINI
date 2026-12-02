@@ -16,7 +16,7 @@ from texts import T
 W, H = 900, 372
 DUR_CAM = 24.0   # ciclo da camera: dois atos de 12 s sobre a mesma coreografia
 GROUND = 290
-DUR = 12.0
+DUR = 24.0
 YELLOW = "#FFE81F"
 
 
@@ -441,6 +441,35 @@ def build_fighters():
     return obi, vader, yoda, emp
 
 
+def extend_act2(obi, vader, yoda, emp):
+    """Ato 2 (12-24 s): coreografia inedita. Todas as listas terminam no estado inicial para o ciclo fechar."""
+    obi.pos += [(12.4, 120, 0), (12.7, 150, -45), (13.0, 170, 0), (13.8, 175, 0), (14.4, 175, 0), (14.8, 260, -105),
+                (15.2, 350, -125), (15.6, 440, -45), (15.9, 470, 0), (16.6, 490, 0), (18.2, 490, 0), (18.45, 500, -25),
+                (18.9, 520, -10), (19.3, 525, 0), (19.8, 490, -40), (20.1, 480, 0), (20.9, 480, 0), (21.3, 400, -100),
+                (21.8, 300, -125), (22.3, 170, -60), (22.7, 120, 0), (24.0, 120, 0)]
+    obi.flip += [(14.4, 360), (15.5, 720), (21.2, 720), (22.4, 0)]
+    obi.face_f += [(15.3, -1), (22.3, 1)]
+    vader.pos += [(12.4, 330, 0), (13.0, 335, 0), (13.8, 345, 0), (14.6, 345, 0), (15.0, 345, 0), (15.6, 300, 0),
+                  (16.7, 300, 0), (17.0, 308, -55), (17.2, 314, -75), (17.5, 320, -50), (17.8, 325, 0), (18.3, 325, 0),
+                  (19.0, 310, 0), (20.1, 305, 0), (20.9, 310, 0), (21.4, 330, 0), (24.0, 330, 0)]
+    vader.flip += [(16.7, 360), (17.5, 720)]
+    vader.face_f += [(15.3, 1), (22.1, -1)]
+    yoda.pos += [(12.6, 590, 0), (12.9, 615, -75), (13.3, 630, 0), (14.6, 630, 0), (14.9, 660, -90), (15.4, 730, -150),
+                 (15.8, 800, -70), (16.1, 840, 0), (16.7, 845, 0), (17.3, 850, 0), (18.5, 850, 0), (18.7, 855, -10),
+                 (19.0, 850, 0), (20.7, 850, 0), (21.5, 840, 0), (21.9, 780, -70), (22.2, 700, -130), (22.5, 630, -60),
+                 (22.8, 590, 0), (24.0, 590, 0)]
+    yoda.flip += [(14.8, -720), (15.8, -1440), (21.8, -1440), (22.7, -2160)]
+    yoda.face_f += [(15.4, -1), (22.4, 1)]
+    emp.pos += [(12.5, 770, 0), (13.5, 770, 0), (14.3, 780, 0), (14.8, 760, 0), (15.2, 700, 0), (16.0, 700, 0),
+                (16.7, 705, 0), (18.0, 700, 0), (18.7, 700, 0), (19.0, 660, -15), (19.4, 640, 0), (19.8, 640, 0),
+                (20.8, 650, 0), (21.2, 700, 0), (22.0, 740, 0), (22.8, 770, 0), (24.0, 770, 0)]
+    emp.face_f += [(15.5, 1), (22.2, -1)]
+    for f in (obi, vader, yoda, emp):
+        f.face_f = sorted(f.face_f)
+        f.pos = sorted(f.pos, key=lambda x: x[0])
+        f.flip = sorted(f.flip, key=lambda x: x[0])
+
+
 def choreograph(obi, vader, yoda, emp, rng):
     # braços (theta: angulo relativo a frente, negativo = para cima)
     obi.specs += [(0, -40), (0.5, -85), (1.5, -40), (2.0, -75), (2.8, -30), (3.6, -10), (4.9, -40), (5.2, -70),
@@ -475,6 +504,39 @@ def choreograph(obi, vader, yoda, emp, rng):
     bolts = lightning(hand, [(tip, 2.6), (body_t, 1.8)], 3.8, 4.85, rng)
     tip_flicker = flicker(tip, 3.8, 4.85)
 
+    # ================= ATO 2
+    obi.specs += [(12.6, -70), (13.2, -45), (13.6, -45), (14.1, -45), (14.7, -90), (15.5, -45), (16.3, -45), (16.8, -60),
+                  (17.5, -40), (18.2, -40), (18.5, -10), (19.0, -30), (19.6, -70), (20.0, -80), (20.8, -40), (21.4, -60),
+                  (22.0, -90), (22.6, -45), (22.9, -80), (24, -40)]
+    vader.specs += [(12.6, -70), (13.2, -35), (13.6, -35), (14.1, -35), (14.6, -60), (15.4, -35), (16.3, -35), (16.8, -80),
+                    (17.5, -35), (18.1, -35), (18.3, -5), (18.6, -35), (19.6, -45), (20.0, -80), (20.8, -35), (21.6, -35),
+                    (22.6, -35), (22.9, -70), (24, -35)]
+    yoda.specs += [(12.7, -60), (13.2, -25), (14.0, -30), (14.9, -80), (15.8, -40), (16.3, -25), (17.4, -25), (17.6, -80),
+                   (18.7, -80), (18.9, -30), (19.6, -70), (20.2, -30), (20.8, -30), (21.6, -60), (22.5, -40), (22.9, -70),
+                   (24, -25)]
+    emp.specs += [(12.6, 10), (13.2, 35), (14.0, 20), (14.9, 35), (15.6, 35), (16.3, 10), (17.3, 35), (17.5, 60),
+                  (18.7, 60), (19.0, 35), (19.7, 10), (20.3, 35), (21.0, 35), (22.0, 35), (22.9, 10), (24, 35)]
+    ca2 = [(13.0, 1.0), (13.4, 1.0), (13.8, 1.3), (16.0, 1.0), (17.2, 1.5), (20.4, 1.5), (23.1, 1.5)]
+    cb2 = [(13.5, 1.0), (14.3, 1.0), (16.6, 1.3), (19.9, 1.2), (20.6, 1.3), (23.15, 1.5)]
+    for t, big in ca2:
+        clash(t, obi, vader, big)
+    for t, big in cb2:
+        clash(t, yoda, emp, big)
+    # Raio do Imperador no sabre do Yoda (17.6 a 18.75), com o Yoda virado para a esquerda
+    t_l2 = 17.9
+    yp2 = yoda.pivot_w(t_l2)
+    phi2 = math.radians(180 - (-80))
+    tip2 = (yp2[0] + 98 * math.cos(phi2), yp2[1] + 98 * math.sin(phi2))
+    th2b = emp.theta_to(t_l2, tip2, which=2)
+    emp.specs2 += [(17.3, 90), (17.6, th2b), (17.8, th2b + 3), (18.0, th2b - 3), (18.2, th2b + 3), (18.4, th2b - 2),
+                   (18.6, th2b), (18.8, 90), (24, 90)]
+    fp2 = emp.pivot_w(t_l2, which=2)
+    ang2 = math.atan2(tip2[1] - fp2[1], tip2[0] - fp2[0])
+    hand2 = (fp2[0] + 32 * math.cos(ang2), fp2[1] + 32 * math.sin(ang2))
+    body2 = (yoda.x(t_l2) + 6, GROUND - 52)
+    bolts2 = lightning(hand2, [(tip2, 2.6), (body2, 1.8)], 17.6, 18.75, rng)
+    flicker2 = flicker(tip2, 17.6, 18.75)
+
     for f in (obi, vader, yoda, emp):
         f.resolve()
 
@@ -492,7 +554,19 @@ def choreograph(obi, vader, yoda, emp, rng):
     # Forca de Vader em 5.0 empurra o Obi-Wan
     vp = vader.pivot_w(5.0)
     SHOCK.append(shock((vp[0] + 30, vp[1] + 4), 5.0))
-    return bolts, tip_flicker
+    for x, t in [(170, 13.0), (630, 13.3), (470, 15.9), (840, 16.1), (325, 17.8), (525, 19.3), (120, 22.7), (590, 22.8)]:
+        DUSTS.append(dust(x, t))
+    for t, _ in ca2:
+        SWOOSH.append(swoosh(obi, t, t - 0.4))
+        SWOOSH.append(swoosh(vader, t, t - 0.4))
+    for t, _ in cb2:
+        SWOOSH.append(swoosh(yoda, t, t - 0.4))
+        SWOOSH.append(swoosh(emp, t, t - 0.4))
+    vp2 = vader.pivot_w(18.3)
+    SHOCK.append(shock((vp2[0] + 30, vp2[1] + 4), 18.3))
+    yp3 = yoda.pivot_w(18.75)
+    SHOCK.append(shock((yp3[0] - 40, yp3[1] + 4), 18.75, color="#a8f0a8"))
+    return bolts, tip_flicker, bolts2, flicker2
 
 
 def shake_frames(extra):
@@ -578,22 +652,25 @@ def a24(frames, attr="opacity"):
     return f'<animate attributeName="{attr}" values="{vals}" keyTimes="{kt}" dur="{DUR_CAM:g}s" repeatCount="indefinite"/>'
 
 
-def camera_script(A, B):
-    """Roteiro da camera (t, zoom, foco). Ato 1 (0-12 s) segue Obi-Wan x Vader; ato 2 (12-24 s) corta para Yoda x Imperador."""
-    push = (350, 232)      # Forca de Vader
-    bolt = (655, 178)      # Raio do Imperador no sabre do Yoda
+def camera_script(I):
+    """Roteiro da camera (t, zoom, foco). I[t] = ponto de cada choque. Ato 1 (0-12 s) e ato 2 (12-24 s)."""
+    push = (350, 232)      # Forca de Vader (ato 1)
+    bolt = (655, 178)      # Raio do Imperador no sabre do Yoda (ato 1)
+    bolt2 = (815, 176)     # idem (ato 2)
     wide = (450, 186)
     raw = [
-        (0.0, 1.0, wide), (0.8, 1.25, (330, 200)), (1.1, 1.95, A[1.2]), (1.75, 1.95, A[1.2]), (2.1, 1.35, (240, 200)),
-        (2.3, 2.05, A[2.35]), (2.85, 2.05, A[2.35]), (3.4, 1.25, (450, 190)), (3.75, 1.85, bolt), (4.85, 1.85, bolt),
-        (5.0, 2.15, push), (5.5, 2.15, push), (6.0, 1.3, (400, 210)), (6.45, 2.2, A[6.5]), (6.95, 2.2, A[6.5]),
-        (7.2, 1.4, (450, 195)), (9.3, 1.9, A[9.4]), (9.9, 1.55, (450, 200)), (10.25, 1.85, B[10.3]), (10.7, 1.8, A[11.0]),
+        (0.0, 1.0, wide), (0.8, 1.25, (330, 200)), (1.1, 1.95, I[1.2]), (1.75, 1.95, I[1.2]), (2.1, 1.35, (240, 200)),
+        (2.3, 2.05, I[2.35]), (2.85, 2.05, I[2.35]), (3.4, 1.25, (450, 190)), (3.75, 1.85, bolt), (4.85, 1.85, bolt),
+        (5.0, 2.15, push), (5.5, 2.15, push), (6.0, 1.3, (400, 210)), (6.45, 2.2, I[6.5]), (6.95, 2.2, I[6.5]),
+        (7.2, 1.4, (450, 195)), (9.3, 1.9, I[9.4]), (9.9, 1.55, (450, 200)), (10.25, 1.85, I[10.3]), (10.7, 1.8, I[11.0]),
         (11.4, 1.5, (450, 192)), (11.9, 1.0, wide),
         # ---- ato 2
-        (12.0, 1.0, wide), (12.9, 1.45, (640, 196)), (13.3, 2.25, B[1.35]), (13.95, 2.25, B[1.35]), (14.5, 1.35, (585, 200)),
-        (15.05, 1.95, B[3.1]), (15.7, 1.95, B[3.1]), (15.8, 2.0, bolt), (16.85, 2.0, bolt), (17.0, 1.25, (450, 200)),
-        (18.35, 1.8, (300, 210)), (18.5, 2.3, A[6.5]), (19.1, 2.3, A[6.5]), (19.6, 1.4, (450, 196)), (19.05, None, None),
-        (21.0, 1.7, B[7.05]), (21.6, 1.7, B[7.05]), (22.2, 1.3, (450, 192)), (22.95, 1.0, wide), (24.0, 1.0, wide),
+        (12.0, 1.0, wide), (12.6, 1.45, (250, 196)), (12.95, 2.0, I[13.0]), (13.9, 2.0, I[13.8]), (14.3, 1.5, (270, 190)),
+        (15.0, 1.6, (350, 165)), (15.7, 1.55, (410, 195)), (15.95, 2.1, I[16.0]), (16.3, 2.1, I[16.0]),
+        (16.55, 2.15, I[16.6]), (17.0, 2.0, I[16.6]), (17.1, 2.2, I[17.2]), (17.4, 2.2, I[17.2]),
+        (17.6, 1.95, bolt2), (18.7, 1.95, bolt2), (18.85, 1.6, (700, 190)), (19.2, 1.5, (700, 196)),
+        (19.85, 1.95, I[19.9]), (20.1, 1.6, (450, 196)), (20.35, 2.25, I[20.4]), (20.8, 2.0, I[20.6]),
+        (21.2, 1.4, (450, 190)), (22.1, 1.3, (450, 170)), (22.7, 1.1, (450, 188)), (23.0, 1.0, wide), (24.0, 1.0, wide),
     ]
     out = []
     for t, S, f in raw:
@@ -637,7 +714,8 @@ def build():
     names = T["duel_names"]
     IMPACTS.clear(), DUSTS.clear(), SWOOSH.clear(), SHOCK.clear()
     obi, vader, yoda, emp = build_fighters()
-    bolts, tip_flicker = choreograph(obi, vader, yoda, emp, rng)
+    extend_act2(obi, vader, yoda, emp)
+    bolts, tip_flicker, bolts2, flicker2 = choreograph(obi, vader, yoda, emp, rng)
 
     bodies = [
         obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee"),
@@ -649,9 +727,8 @@ def build():
     bursts = "".join(burst(c, t, big, random.Random(int(t * 100))) for t, c, big in IMPACTS)
     big_hits = [(t, big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 1.5), (3.8, 0.6)]
     flashes = [(t, 0.04 + 0.025 * big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 0.1), (3.8, 0.05)]
-    A = {t: c for t, c, big in IMPACTS[:7]}
-    B = {t: c for t, c, big in IMPACTS[7:]}
-    cam = camera_script(A, B)
+    I = {t: c for t, c, big in IMPACTS}
+    cam = camera_script(I)
 
     # luz que reage a cada golpe: clarao colorido no cenario ao redor do choque
     lights = "".join(
@@ -661,12 +738,12 @@ def build():
     # faixa anamorfica horizontal nos choques em que a camera esta em close
     streaks = []
     for tc, S, fx, fy in cam:
-        if S >= 1.8 and any(abs(ti - (tc % 12)) < 0.2 for ti, _, _ in IMPACTS):
+        if S >= 1.8 and any(abs(ti - tc) < 0.25 for ti, _, _ in IMPACTS):
             streaks.append(f'<rect x="0" y="183" width="{W}" height="6" fill="url(#flare)" opacity="0">{a24([(tc - 0.03, 0), (tc, 0.9), (tc + 0.35, 0)])}</rect>')
     streaks = "".join(streaks)
 
     fixed_world = "".join(bodies)
-    fx_world = f"{''.join(SWOOSH)}{''.join(DUSTS)}{bolts}{tip_flicker}{''.join(SHOCK)}{sparks}{bursts}"
+    fx_world = f"{''.join(SWOOSH)}{''.join(DUSTS)}{bolts}{tip_flicker}{bolts2}{flicker2}{''.join(SHOCK)}{sparks}{bursts}"
     labels = (label(120, names["obi"], "#4BD5EE") + label(330, names["vader"], "#FF6B6B")
               + label(590, names["yoda"], "#8FE08A") + label(770, names["emp"], "#FF5A5A"))
 
@@ -705,10 +782,10 @@ def build():
 </g>
 {streaks}
 {"".join(climax)}
-<rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.10"/>
+<rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.05"/>
 <rect width="{W}" height="{H}" fill="url(#vig)"/>
 <rect width="{W}" height="{H}" fill="#fff" opacity="0">{a_opacity(flash_frames(flashes))}</rect>
-<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.07"/>
+<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.035"/>
 <rect width="{W}" height="22" fill="#000"/><rect y="{H - 22}" width="{W}" height="22" fill="#000"/>
 <rect width="{W}" height="{H}" fill="#000" opacity="1">{a24([(0, 1), (0.7, 0), (23.3, 0), (24, 1)])}</rect>
 </g>
