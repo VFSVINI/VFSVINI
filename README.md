@@ -45,10 +45,10 @@
 <img src="assets/divider.svg" alt="" width="100%"/>
 </div>
 
-<h2 align="center"><img src="assets/h-dossier.svg" alt="Ficha Do Jedi E Sistema De Linguagens" width="100%"/></h2>
+<h2 align="center"><img src="assets/h-dossier.svg" alt="Ficha De Combate E Sistema De Linguagens" width="100%"/></h2>
 
 <p align="center">
-  <img alt="Ficha do Jedi: patente, nível e XP" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/rank.svg" width="49%"/>
+  <img alt="Ficha de combate: patente, nível e XP" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/rank.svg" width="49%"/>
   <img alt="Sistema solar das linguagens mais usadas" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/galaxy.svg" width="49%"/>
 </p>
 
@@ -73,7 +73,7 @@
 <img src="assets/divider.svg" alt="" width="100%"/>
 </div>
 
-<h2 align="center"><img src="assets/h-snake.svg" alt="O Sabre De Luz Devora Meus Commits" width="100%"/></h2>
+<h2 align="center"><img src="assets/h-snake.svg" alt="Um Ano De Commits Na Galáxia" width="100%"/></h2>
 
 <p align="center">
 <picture>

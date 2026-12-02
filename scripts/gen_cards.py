@@ -60,7 +60,7 @@ def card_rank(d):
         (T["lbl_repos"], d["repos"], RED),
     ]
     inner = [
-        text_path(JEDI, T["dossier"], 15, 3, 26, 36, YELLOW),
+        text_path(JEDI, T["dossier"] if side == "light" else T["dossier_sith"], 15, 3, 26, 36, YELLOW),
         text_path(GOTHIC, d["name"].upper(), 12, 2, w - 24, 36, "#6b7aa8", "end"),
     ]
     for i, (lab, val, col) in enumerate(rows):
