@@ -82,7 +82,7 @@ TEXTS = {
         "h_arsenal": "ARSENAL",
         "h_dossier": "FICHA DO JEDI E SISTEMA DE LINGUAGENS",
         "h_missions": "MISSÕES EM ANDAMENTO",
-        "h_snake": "O SABRE DE LUZ DEVORA MEUS COMMITS",
+        "h_snake": "UM ANO DE COMMITS NA GALÁXIA",
         "tx_title": "TRANSMISSÃO RECEBIDA",
         "tx_signal": "SINAL FORTE",
         "tx_rows": [
@@ -220,7 +220,7 @@ TEXTS = {
         "h_arsenal": "ARSENAL",
         "h_dossier": "JEDI DOSSIER AND LANGUAGE SYSTEM",
         "h_missions": "ACTIVE MISSIONS",
-        "h_snake": "THE LIGHTSABER DEVOURS MY COMMITS",
+        "h_snake": "A YEAR OF COMMITS IN THE GALAXY",
         "tx_title": "INCOMING TRANSMISSION",
         "tx_signal": "SIGNAL STRONG",
         "tx_rows": [
