@@ -190,8 +190,9 @@ def body_obi(arm):
 <circle cx="0" cy="-168" r="17" fill="#efc9a0"/>
 <path d="M-15 -164Q-17 -146 0 -142Q17 -146 15 -164Q8 -154 0 -154Q-8 -154 -15 -164Z" fill="#b9824a"/>
 <path d="M-18 -170Q-18 -190 0 -190Q18 -190 18 -170Q10 -178 0 -177Q-10 -178 -18 -170Z" fill="#8a5a2b"/>
-<circle cx="-6" cy="-168" r="1.8" fill="#2a1a0a"/><circle cx="6" cy="-168" r="1.8" fill="#2a1a0a"/>
-<path d="M-4 -162Q0 -160 4 -162" stroke="#a5683e" fill="none" stroke-width="1.3" stroke-linecap="round"/>
+<ellipse cx="-6" cy="-167.6" rx="2.3" ry="1.2" fill="#2a1a0a"/><ellipse cx="6" cy="-167.6" rx="2.3" ry="1.2" fill="#2a1a0a"/>
+<path d="M-10 -172.2L-3 -169.6M10 -172.2L3 -169.6" stroke="#5a3a1a" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M-4.2 -161.2Q0 -163.6 4.2 -161.2" stroke="#7a4a28" fill="none" stroke-width="1.5" stroke-linecap="round"/>
 <g>{a_rotate(arm, 24, -142)}
 <rect x="24" y="-147" width="28" height="10" rx="5" fill="#c9ab78"/>
 <circle cx="54" cy="-142" r="6" fill="#efc9a0"/>
@@ -237,10 +238,10 @@ def body_yoda(arm):
 <path d="M-14 -68L-36 -78L-15 -60Z" fill="{skin_d}" opacity="0.5"/><path d="M14 -68L36 -78L15 -60Z" fill="{skin_d}" opacity="0.5"/>
 <ellipse cx="0" cy="-66" rx="15" ry="13" fill="{skin}"/>
 <path d="M-6 -78Q-2 -92 2 -78M0 -78Q6 -90 9 -77M-9 -76Q-12 -86 -5 -78" stroke="#f0f0e8" fill="none" stroke-width="1.6" stroke-linecap="round"/>
-<ellipse cx="-6" cy="-67" rx="3.4" ry="2.8" fill="#f4f1e0"/><ellipse cx="6" cy="-67" rx="3.4" ry="2.8" fill="#f4f1e0"/>
-<circle cx="-5.2" cy="-67" r="1.6" fill="#5b3b12"/><circle cx="6.8" cy="-67" r="1.6" fill="#5b3b12"/>
-<path d="M-11 -72Q-6 -76 -2 -72M2 -72Q6 -76 11 -72M-8 -76Q0 -79 8 -76" stroke="{skin_d}" fill="none" stroke-width="1.2"/>
-<path d="M-5 -58Q0 -55.5 5 -58" stroke="{skin_d}" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+<ellipse cx="-6" cy="-66.6" rx="3.4" ry="1.7" fill="#f4f1e0"/><ellipse cx="6" cy="-66.6" rx="3.4" ry="1.7" fill="#f4f1e0"/>
+<circle cx="-5.2" cy="-66.6" r="1.3" fill="#2a1a06"/><circle cx="6.8" cy="-66.6" r="1.3" fill="#2a1a06"/>
+<path d="M-11.5 -74.5L-2 -69.6M11.5 -74.5L2 -69.6" stroke="#3f5e2c" fill="none" stroke-width="2" stroke-linecap="round"/><path d="M-1.4 -75.5L-0.9 -71.6M1.4 -75.5L0.9 -71.6" stroke="{skin_d}" fill="none" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M-5.5 -56.6Q0 -59.6 5.5 -56.6" stroke="#3f5e2c" fill="none" stroke-width="1.6" stroke-linecap="round"/>
 <g>{a_rotate(arm, 12, -46)}
 <rect x="12" y="-50" width="26" height="8" rx="4" fill="{robe}"/>
 <circle cx="40" cy="-46" r="4.5" fill="{skin}"/>
@@ -261,9 +262,10 @@ def body_emperor(arm, arm2):
 <ellipse cx="-4" cy="-150" rx="15" ry="19" fill="{pale}"/>
 <path d="M-23 -156C-21 -178 13 -180 15 -156C7 -165 -15 -165 -23 -156Z" fill="#0a0a10"/>
 <path d="M-25 -150C-35 -140 -33 -126 -29 -120L-20 -128Z" fill="#0a0a10"/><path d="M17 -150C27 -140 25 -126 21 -120L12 -128Z" fill="#0a0a10"/>
-<ellipse cx="-11" cy="-153" rx="3" ry="1.7" fill="#ffd23f"/><ellipse cx="3" cy="-153" rx="3" ry="1.7" fill="#ffd23f"/>
+<ellipse cx="-11" cy="-153" rx="3" ry="1.3" fill="#ffd23f"/><ellipse cx="3" cy="-153" rx="3" ry="1.3" fill="#ffd23f"/>
+<path d="M-17 -158.2L-7.5 -153.6M9 -158.2L-0.5 -153.6" stroke="#15151d" stroke-width="2" stroke-linecap="round" fill="none"/>
 <path d="M-5 -150L-8 -141L-4 -141" stroke="#8d8868" fill="none" stroke-width="1.2"/>
-<path d="M-12 -135Q-5 -131.5 3 -136" stroke="#5a5540" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M-12 -133.4Q-5 -138 3 -134.4" stroke="#5a5540" fill="none" stroke-width="1.7" stroke-linecap="round"/>
 <path d="M-14 -146L-9 -148M0 -146L5 -148M-10 -139L-14 -138M2 -139L6 -138" stroke="#8d8868" stroke-width="1"/>
 <path d="M-14 -128L0 -112L14 -128Z" fill="#17171f"/>
 <g>{a_rotate(arm2, -16, -124)}
