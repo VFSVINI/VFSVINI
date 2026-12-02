@@ -13,7 +13,8 @@ from fontkit import GOTHIC, text_path
 from gen_static import OUT, starfield
 from texts import T
 
-W, H = 900, 344
+W, H = 900, 372
+DUR_CAM = 24.0   # ciclo da camera: dois atos de 12 s sobre a mesma coreografia
 GROUND = 290
 DUR = 12.0
 YELLOW = "#FFE81F"
@@ -513,25 +514,101 @@ def label(cx, text, color):
     return text_path(GOTHIC, text, 15, 3, cx, 322, color, "middle")
 
 
-def build():
-    rng = random.Random(21)
-    names = T["duel_names"]
-    IMPACTS.clear(), DUSTS.clear(), SWOOSH.clear(), SHOCK.clear()
-    obi, vader, yoda, emp = build_fighters()
-    bolts, tip_flicker = choreograph(obi, vader, yoda, emp, rng)
 
-    bodies = [
-        obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee"),
-        vader.render(body_vader(vader.alpha), glow_vader(vader.alpha), "rimRed", "#ff3a3a"),
-        yoda.render(body_yoda(yoda.alpha), glow_yoda(yoda.alpha), "rimGreen", "#4cff4c"),
-        emp.render(body_emperor(emp.alpha, emp.alpha2), glow_emperor(emp.alpha), "rimRed", "#ff3a3a"),
+# ====================================================================== cinema: camera, camadas, particulas
+def cam_layer(k, frames, content):
+    """Camada com camera animada. k = fracao do zoom (parallax): 0.25 fundo, 0.6 meio, 1 acao, 1.5 primeiro plano."""
+    fr = sorted(frames, key=lambda f: f[0])
+    kt = ";".join(_f(t / DUR_CAM, 4) for t, *_ in fr)
+    spl = ";".join("0.45 0 0.25 1" for _ in fr[:-1])
+    sc = ";".join(_f(1 + (S - 1) * k, 3) for _, S, _, _ in fr)
+    tr = ";".join(f"{_f(-(450 + (x - 450) * k))} {_f(-(186 + (y - 186) * k))}" for _, _, x, y in fr)
+    anim = lambda typ, vals: (f'<animateTransform attributeName="transform" type="{typ}" values="{vals}" keyTimes="{kt}" '
+                              f'keySplines="{spl}" calcMode="spline" dur="{DUR_CAM:g}s" repeatCount="indefinite"/>')
+    return f'<g transform="translate(450 186)"><g>{anim("scale", sc)}<g>{anim("translate", tr)}{content}</g></g></g>'
+
+
+def clamp_focus(S, x, y):
+    return (min(max(x, 450 / S), W - 450 / S), min(max(y, 186 / S), H - 186 / S))
+
+
+def burst(c, t0, big, rng):
+    """Chuva de faiscas: particulas em arco balistico a partir do ponto de choque."""
+    out = []
+    n = int(10 + 6 * big)
+    for _ in range(n):
+        ang = rng.uniform(-math.pi, 0) if rng.random() < 0.8 else rng.uniform(0, math.pi)
+        v = rng.uniform(30, 95) * (0.8 + 0.4 * big)
+        dx, dy = v * math.cos(ang), v * math.sin(ang)
+        life = rng.uniform(0.45, 0.95)
+        fall = rng.uniform(40, 90)
+        tr = [(t0, 0, 0), (t0 + life * 0.45, dx * 0.62, dy * 0.62 - 6), (t0 + life, dx, dy + fall)]
+        op = [(t0 - 0.01, 0), (t0, 1), (t0 + life * 0.7, 0.9), (t0 + life, 0)]
+        r = rng.uniform(0.9, 2.1)
+        col = rng.choice(["#fff6c2", "#ffd36b", "#ffffff", "#ffb347"])
+        out.append(f'<g opacity="0">{a_opacity(op)}<g>{a_translate(tr)}<circle r="{_f(r, 2)}" cx="0" cy="0" fill="{col}"/></g></g>')
+    return f'<g transform="translate({_f(c[0])} {_f(c[1])})">{"".join(out)}</g>'
+
+
+def embers(rng, n, layer_scale, blur=False):
+    out = []
+    for i in range(n):
+        x = rng.uniform(0, W)
+        dur = rng.uniform(7, 14)
+        r = rng.uniform(0.7, 1.9) * layer_scale
+        sway = rng.uniform(10, 34) * rng.choice([-1, 1])
+        col = rng.choice(["#ffb347", "#ff6a52", "#fff0b0", "#9fd8ff"])
+        f = ' filter="url(#bl)"' if blur else ""
+        out.append(
+            f'<circle cx="{_f(x)}" r="{_f(r, 2)}" fill="{col}" opacity="0"{f}>'
+            f'<animate attributeName="cy" values="{GROUND + 20};-20" dur="{_f(dur)}s" begin="{_f(-rng.uniform(0, dur))}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="cx" values="{_f(x)};{_f(x + sway)};{_f(x)}" dur="{_f(dur)}s" begin="{_f(-rng.uniform(0, dur))}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0;0.8;0.8;0" keyTimes="0;0.15;0.75;1" dur="{_f(dur)}s" begin="{_f(-rng.uniform(0, dur))}s" repeatCount="indefinite"/></circle>')
+    return "".join(out)
+
+
+def a24(frames, attr="opacity"):
+    fr = sorted(frames, key=lambda f: f[0])
+    if fr[0][0] > 0:
+        fr.insert(0, (0.0, fr[0][1]))
+    if fr[-1][0] < DUR_CAM:
+        fr.append((DUR_CAM, fr[-1][1]))
+    vals = ";".join(_f(v, 3) for _, v in fr)
+    kt = ";".join(_f(min(t / DUR_CAM, 1.0), 4) for t, _ in fr)
+    return f'<animate attributeName="{attr}" values="{vals}" keyTimes="{kt}" dur="{DUR_CAM:g}s" repeatCount="indefinite"/>'
+
+
+def camera_script(A, B):
+    """Roteiro da camera (t, zoom, foco). Ato 1 (0-12 s) segue Obi-Wan x Vader; ato 2 (12-24 s) corta para Yoda x Imperador."""
+    push = (350, 232)      # Forca de Vader
+    bolt = (655, 178)      # Raio do Imperador no sabre do Yoda
+    wide = (450, 186)
+    raw = [
+        (0.0, 1.0, wide), (0.8, 1.25, (330, 200)), (1.1, 1.95, A[1.2]), (1.75, 1.95, A[1.2]), (2.1, 1.35, (240, 200)),
+        (2.3, 2.05, A[2.35]), (2.85, 2.05, A[2.35]), (3.4, 1.25, (450, 190)), (3.75, 1.85, bolt), (4.85, 1.85, bolt),
+        (5.0, 2.15, push), (5.5, 2.15, push), (6.0, 1.3, (400, 210)), (6.45, 2.2, A[6.5]), (6.95, 2.2, A[6.5]),
+        (7.2, 1.4, (450, 195)), (9.3, 1.9, A[9.4]), (9.9, 1.55, (450, 200)), (10.25, 1.85, B[10.3]), (10.7, 1.8, A[11.0]),
+        (11.4, 1.5, (450, 192)), (11.9, 1.0, wide),
+        # ---- ato 2
+        (12.0, 1.0, wide), (12.9, 1.45, (640, 196)), (13.3, 2.25, B[1.35]), (13.95, 2.25, B[1.35]), (14.5, 1.35, (585, 200)),
+        (15.05, 1.95, B[3.1]), (15.7, 1.95, B[3.1]), (15.8, 2.0, bolt), (16.85, 2.0, bolt), (17.0, 1.25, (450, 200)),
+        (18.35, 1.8, (300, 210)), (18.5, 2.3, A[6.5]), (19.1, 2.3, A[6.5]), (19.6, 1.4, (450, 196)), (19.05, None, None),
+        (21.0, 1.7, B[7.05]), (21.6, 1.7, B[7.05]), (22.2, 1.3, (450, 192)), (22.95, 1.0, wide), (24.0, 1.0, wide),
     ]
-    sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
-    big_hits = [(t, big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 1.5), (3.8, 0.6)]
-    flashes = [(t, 0.10 + 0.06 * big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 0.2), (3.8, 0.1)]
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{T["alt_duel"]}">
-<title>{T["alt_duel"]}</title>
-<defs>
+    out = []
+    for t, S, f in raw:
+        if S is None:
+            continue
+        x, y = clamp_focus(S, *f)
+        out.append((t, S, x, y))
+    out.sort(key=lambda f: f[0])
+    # tempos estritamente crescentes
+    for i in range(1, len(out)):
+        if out[i][0] <= out[i - 1][0]:
+            out[i] = (out[i - 1][0] + 0.01,) + out[i][1:]
+    return out
+
+DEFS_OLD = f"""
 <filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
 <filter id="rimBlue" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.13 0 0 0 0  0 0.17 0 0 0  0 0 0.28 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#7fdcff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
 <filter id="rimGreen" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.12 0 0 0 0  0 0.22 0 0 0  0 0 0.14 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#8dff96" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
@@ -550,30 +627,90 @@ def build():
 <radialGradient id="glowR"><stop offset="0" stop-color="#ff2a2a" stop-opacity="0.22"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
 <clipPath id="cpD"><rect width="{W}" height="{H}" rx="14"/></clipPath>
+"""
+PLANET_VAR = f"""<circle cx="118" cy="62" r="50" fill="#0b1633" stroke="#2c4fa8" stroke-opacity="0.55" stroke-width="1.5"/><circle cx="104" cy="52" r="46" fill="#0f2150" opacity="0.5"/>"""
+COLUNAS_VAR = f"""<rect x="14" y="44" width="30" height="246" fill="url(#colG)" opacity="0.92"/><rect x="92" y="72" width="22" height="218" fill="url(#colG)" opacity="0.92"/><rect x="176" y="52" width="28" height="238" fill="url(#colG)" opacity="0.92"/><rect x="268" y="82" width="20" height="208" fill="url(#colG)" opacity="0.92"/><rect x="376" y="38" width="34" height="252" fill="url(#colG)" opacity="0.92"/><rect x="468" y="76" width="22" height="214" fill="url(#colG)" opacity="0.92"/><rect x="556" y="48" width="30" height="242" fill="url(#colG)" opacity="0.92"/><rect x="654" y="86" width="22" height="204" fill="url(#colG)" opacity="0.92"/><rect x="742" y="42" width="34" height="248" fill="url(#colG)" opacity="0.92"/><rect x="836" y="68" width="26" height="222" fill="url(#colG)" opacity="0.92"/><polygon points="140,0 200,0 300,290 70,290" fill="url(#shaftB)"/><polygon points="720,0 780,0 880,290 650,290" fill="url(#shaftR)"/><rect x="0" y="150" width="900" height="140" fill="url(#fogG)"/>"""
+
+
+def build():
+    rng = random.Random(21)
+    names = T["duel_names"]
+    IMPACTS.clear(), DUSTS.clear(), SWOOSH.clear(), SHOCK.clear()
+    obi, vader, yoda, emp = build_fighters()
+    bolts, tip_flicker = choreograph(obi, vader, yoda, emp, rng)
+
+    bodies = [
+        obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee"),
+        vader.render(body_vader(vader.alpha), glow_vader(vader.alpha), "rimRed", "#ff3a3a"),
+        yoda.render(body_yoda(yoda.alpha), glow_yoda(yoda.alpha), "rimGreen", "#4cff4c"),
+        emp.render(body_emperor(emp.alpha, emp.alpha2), glow_emperor(emp.alpha), "rimRed", "#ff3a3a"),
+    ]
+    sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
+    bursts = "".join(burst(c, t, big, random.Random(int(t * 100))) for t, c, big in IMPACTS)
+    big_hits = [(t, big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 1.5), (3.8, 0.6)]
+    flashes = [(t, 0.04 + 0.025 * big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 0.1), (3.8, 0.05)]
+    A = {t: c for t, c, big in IMPACTS[:7]}
+    B = {t: c for t, c, big in IMPACTS[7:]}
+    cam = camera_script(A, B)
+
+    # luz que reage a cada golpe: clarao colorido no cenario ao redor do choque
+    lights = "".join(
+        f'<g transform="translate({_f(c[0])} {_f(c[1])})" opacity="0">{a_opacity([(t - 0.03, 0), (t, 0.30 * min(big, 1.5)), (t + 0.4, 0)])}<ellipse rx="{_f(95 * big + 40)}" ry="{_f(62 * big + 28)}" fill="url(#hitL)"/></g>'
+        for t, c, big in IMPACTS)
+
+    # faixa anamorfica horizontal nos choques em que a camera esta em close
+    streaks = []
+    for tc, S, fx, fy in cam:
+        if S >= 1.8 and any(abs(ti - (tc % 12)) < 0.2 for ti, _, _ in IMPACTS):
+            streaks.append(f'<rect x="0" y="183" width="{W}" height="6" fill="url(#flare)" opacity="0">{a24([(tc - 0.03, 0), (tc, 0.9), (tc + 0.35, 0)])}</rect>')
+    streaks = "".join(streaks)
+
+    fixed_world = "".join(bodies)
+    fx_world = f"{''.join(SWOOSH)}{''.join(DUSTS)}{bolts}{tip_flicker}{''.join(SHOCK)}{sparks}{bursts}"
+    labels = (label(120, names["obi"], "#4BD5EE") + label(330, names["vader"], "#FF6B6B")
+              + label(590, names["yoda"], "#8FE08A") + label(770, names["emp"], "#FF5A5A"))
+
+    far = f"{starfield(rng, 90)}{PLANET_VAR}"
+    mid = (f'<ellipse cx="150" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="320" cy="262" rx="150" ry="85" fill="url(#glowR)"/>'
+           f'<ellipse cx="610" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="770" cy="262" rx="150" ry="85" fill="url(#glowR)"/>'
+           f'{COLUNAS_VAR}<rect x="-40" y="{GROUND + 1}" width="{W + 80}" height="2" fill="url(#floorD)"/>'
+           f'<line x1="470" y1="70" x2="470" y2="{GROUND}" stroke="#2a3a6b" stroke-opacity="0.4" stroke-dasharray="3 7"/>'
+           f'{embers(random.Random(5), 18, 1.0)}')
+    main = f"{lights}{fixed_world}{fx_world}{labels}"
+    fore = (
+        '<rect x="-60" y="30" width="70" height="330" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
+        '<rect x="890" y="20" width="80" height="340" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
+        '<rect x="-60" y="300" width="1020" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
+        + embers(random.Random(9), 10, 2.0, blur=True))
+
+    climax = [
+        f'<circle cx="450" cy="186" r="40" fill="none" stroke="#fff" stroke-width="5" opacity="0">'
+        f'{a24([(23.0, 0), (23.05, 0.95), (23.7, 0)])}<animate attributeName="r" values="40;40;760" keyTimes="0;{_f(23.05 / DUR_CAM, 4)};{_f(23.7 / DUR_CAM, 4)}" dur="{DUR_CAM:g}s" repeatCount="indefinite"/></circle>',
+        f'<rect width="{W}" height="{H}" fill="#fff" opacity="0">{a24([(23.0, 0), (23.07, 0.4), (23.45, 0)])}</rect>',
+    ]
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{T["alt_duel"]}">
+<title>{T["alt_duel"]}</title>
+<defs>{DEFS_OLD}
+<radialGradient id="hitL"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.6"/><stop offset="0.4" stop-color="#ff9a3a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="flare" x1="0" x2="1"><stop offset="0" stop-color="#7fdcff" stop-opacity="0"/><stop offset="0.5" stop-color="#e8fbff" stop-opacity="1"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></linearGradient>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35"/></filter>
 </defs>
 <g clip-path="url(#cpD)">
 <rect width="{W}" height="{H}" fill="url(#bgD)"/>
 <g>{a_translate(shake_frames(big_hits))}
-<ellipse cx="150" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="320" cy="262" rx="150" ry="85" fill="url(#glowR)"/>
-<ellipse cx="610" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="770" cy="262" rx="150" ry="85" fill="url(#glowR)"/>
-{starfield(rng, 90)}
-<circle cx="118" cy="62" r="50" fill="#0b1633" stroke="#2c4fa8" stroke-opacity="0.55" stroke-width="1.5"/><circle cx="104" cy="52" r="46" fill="#0f2150" opacity="0.5"/><rect x="14" y="44" width="30" height="246" fill="url(#colG)" opacity="0.92"/><rect x="92" y="72" width="22" height="218" fill="url(#colG)" opacity="0.92"/><rect x="176" y="52" width="28" height="238" fill="url(#colG)" opacity="0.92"/><rect x="268" y="82" width="20" height="208" fill="url(#colG)" opacity="0.92"/><rect x="376" y="38" width="34" height="252" fill="url(#colG)" opacity="0.92"/><rect x="468" y="76" width="22" height="214" fill="url(#colG)" opacity="0.92"/><rect x="556" y="48" width="30" height="242" fill="url(#colG)" opacity="0.92"/><rect x="654" y="86" width="22" height="204" fill="url(#colG)" opacity="0.92"/><rect x="742" y="42" width="34" height="248" fill="url(#colG)" opacity="0.92"/><rect x="836" y="68" width="26" height="222" fill="url(#colG)" opacity="0.92"/><polygon points="140,0 200,0 300,290 70,290" fill="url(#shaftB)"/><polygon points="720,0 780,0 880,290 650,290" fill="url(#shaftR)"/><rect x="0" y="150" width="900" height="140" fill="url(#fogG)"/>
-<rect x="0" y="{GROUND + 1}" width="{W}" height="2" fill="url(#floorD)"/>
-<line x1="470" y1="70" x2="470" y2="{GROUND}" stroke="#2a3a6b" stroke-opacity="0.4" stroke-dasharray="3 7"/>
-{"".join(bodies)}
-{"".join(SWOOSH)}
-{"".join(DUSTS)}
-{bolts}
-{tip_flicker}
-{"".join(SHOCK)}
-{sparks}
-{label(120, names["obi"], "#4BD5EE")}
-{label(330, names["vader"], "#FF6B6B")}
-{label(590, names["yoda"], "#8FE08A")}
-{label(770, names["emp"], "#FF5A5A")}
+{cam_layer(0.25, cam, far)}
+{cam_layer(0.6, cam, mid)}
+{cam_layer(1.0, cam, main)}
+{cam_layer(1.6, cam, fore)}
 </g>
+{streaks}
+{"".join(climax)}
+<rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.10"/>
 <rect width="{W}" height="{H}" fill="url(#vig)"/>
 <rect width="{W}" height="{H}" fill="#fff" opacity="0">{a_opacity(flash_frames(flashes))}</rect>
+<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.07"/>
+<rect width="{W}" height="22" fill="#000"/><rect y="{H - 22}" width="{W}" height="22" fill="#000"/>
+<rect width="{W}" height="{H}" fill="#000" opacity="1">{a24([(0, 1), (0.7, 0), (23.3, 0), (24, 1)])}</rect>
 </g>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="none" stroke="{YELLOW}" stroke-opacity="0.45"/>
 </svg>
