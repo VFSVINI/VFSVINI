@@ -1,55 +1,96 @@
 <div align="center">
 
+<img src="assets/crawl.svg" alt="Há muito tempo, numa galáxia muito, muito distante... Vinícius França, Backend e Full Stack" width="100%"/>
+
+<br/>
+
+<img src="assets/tagline.svg" alt="Backend e Full Stack em Recife. Estudante de Sistemas de Informação no CIn-UFPE que constrói sistemas escaláveis e plataformas de FinTech com Clean Architecture, onde criatividade e boa engenharia andam juntas." width="100%"/>
+
+<a href="https://www.linkedin.com/in/vfsvini/"><img alt="LinkedIn de Vinícius França" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-linkedin.svg"/></a>
+<a href="https://github.com/VFSVINI?tab=followers"><img alt="Seguidores" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-followers.svg"/></a>
+<a href="https://github.com/VFSVINI?tab=repositories"><img alt="Esquadrão: CIn-UFPE" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-squadron.svg"/></a>
+<a href="https://github.com/VFSVINI/meridian-wealth"><img alt="Missão atual: meridian-wealth" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-mission.svg"/></a>
+
+<img src="assets/divider.svg" alt="" width="100%"/>
+
+</div>
+
+<h2 align="center"><img src="assets/h-transmission.svg" alt="Transmissão Recebida" width="100%"/></h2>
+
+<p align="center">
+  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, Sistemas de Informação no CIn-UFPE, dev Backend e Full Stack, Recife, Brasil" width="100%"/>
+</p>
+
+<div align="center">
+<img src="assets/divider.svg" alt="" width="100%"/>
+</div>
+
+<h2 align="center"><img src="assets/h-duel.svg" alt="Os Duelos Da Força" width="100%"/></h2>
+
+<p align="center">
+  <img src="assets/duelo.svg" alt="Dois duelos de sabres ao mesmo tempo: Obi-Wan Kenobi contra Darth Vader e Mestre Yoda contra o Imperador Palpatine" width="100%"/>
+</p>
+
+<div align="center">
+<img src="assets/divider.svg" alt="" width="100%"/>
+</div>
+
+<h2 align="center"><img src="assets/h-arsenal.svg" alt="Arsenal" width="100%"/></h2>
+
+<p align="center">
+  <img src="assets/arsenal.svg" alt="Arsenal: Java, Spring Boot, Go, Python, JavaScript, HTML5, CSS3, Three.js, ECharts, Leaflet, PostgreSQL, TimescaleDB, Redis, RabbitMQ, Docker, GitHub Actions e Prometheus" width="100%"/>
+</p>
+
+<div align="center">
+<img src="assets/divider.svg" alt="" width="100%"/>
+</div>
+
+<h2 align="center"><img src="assets/h-dossier.svg" alt="Ficha Do Jedi E Sistema De Linguagens" width="100%"/></h2>
+
+<p align="center">
+  <img alt="Ficha do Jedi: patente, nível e XP" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/rank.svg" width="49%"/>
+  <img alt="Sistema solar das linguagens mais usadas" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/galaxy.svg" width="49%"/>
+</p>
+
+<p align="center">
+  <img alt="Escada de patentes do mais fraco ao mais poderoso: Anakin Skywalker, Darth Maul, Obi-Wan Kenobi, Darth Tyranus, Luke Skywalker, Mace Windu, Darth Vader, Darth Sidious e Yoda" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/ladder.svg" width="100%"/>
+</p>
+
+<div align="center">
+<img src="assets/divider.svg" alt="" width="100%"/>
+</div>
+
+<h2 align="center"><img src="assets/h-missions.svg" alt="Missões Em Andamento" width="100%"/></h2>
+
+<p align="center">
+  <a href="https://github.com/VFSVINI/meridian-wealth"><img alt="meridian-wealth" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/mission-1.svg" width="49%"/></a>
+  <a href="https://github.com/VFSVINI/FleetTrack-Realtime"><img alt="FleetTrack-Realtime" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/mission-2.svg" width="49%"/></a>
+  <a href="https://github.com/VFSVINI/Vortex-Engine"><img alt="Vortex-Engine" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/mission-3.svg" width="49%"/></a>
+  <a href="https://github.com/VFSVINI/heloc-streamlit"><img alt="heloc-streamlit" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/mission-4.svg" width="49%"/></a>
+</p>
+
+<div align="center">
+<img src="assets/divider.svg" alt="" width="100%"/>
+</div>
+
+<h2 align="center"><img src="assets/h-snake.svg" alt="O Sabre De Luz Devora Meus Commits" width="100%"/></h2>
+
+<p align="center">
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/01-cotacoes.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/01-cotacoes.svg" alt="Cotações: repositórios e linguagens com a variação de commits nas últimas 13 semanas" width="100%"/>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/github-snake.svg" />
+  <img alt="Sabre de luz percorrendo meu gráfico de contribuições" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/github-snake-dark.svg" />
 </picture>
+</p>
 
-<a href="https://www.linkedin.com/in/vfsvini/"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/02-perfil.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/02-perfil.svg" alt="Vinícius França: desenvolvedor backend e full stack, estudante de Sistemas de Informação no CIn-UFPE" width="100%"/>
-</picture></a>
+<div align="center">
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/03-arquitetura.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/03-arquitetura.svg" alt="Arquitetura em camadas de meridian-wealth: domínio no centro, aplicação, infraestrutura e web; regras do ArchUnit verificadas a cada build" width="100%"/>
-</picture>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/04-atividade.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/04-atividade.svg" alt="Atividade semanal nas últimas 52 semanas, com tendência, volume de commits e marcos do percurso" width="100%"/>
-</picture>
+<img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/quotes.svg" alt="Frases originais na voz de personagens de Star Wars" width="100%"/>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/05-mapa.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/05-mapa.svg" alt="Mapa de calor dos repositórios: tamanho pelo volume de código e cor pela variação de commits" width="100%"/>
-</picture>
+<br/><br/>
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/06-contribuicoes.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/06-contribuicoes.svg" alt="Calendário de contribuições dos últimos 12 meses, com uma cobrinha acendendo cada coluna" width="100%"/>
-</picture>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/07-detalhe.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/07-detalhe.svg" alt="Contribuições em detalhe: commits, pull requests, revisões de código e issues em 12 meses, 90 e 30 dias" width="100%"/>
-</picture>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/08-projetos.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/08-projetos.svg" alt="Projetos fixados no GitHub, com linguagens, commits em 52 semanas e fluxo da stack" width="100%"/>
-</picture>
-
-<sub><a href="https://github.com/VFSVINI/meridian-wealth">meridian-wealth</a> · <a href="https://github.com/VFSVINI/FleetTrack-Realtime">FleetTrack-Realtime</a> · <a href="https://github.com/VFSVINI/Vortex-Engine">Vortex-Engine</a> · <a href="https://github.com/VFSVINI/heloc-streamlit">heloc-streamlit</a> · <a href="https://github.com/VFSVINI/GOLANG-COURSE">GOLANG-COURSE</a></sub>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/09-carteira.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/09-carteira.svg" alt="Carteira de habilidades: alocação por linguagem de programação com tendência de commits" width="100%"/>
-</picture>
-
-<a href="https://github.com/VFSVINI"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/10-rodape.png"/>
-  <img src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/10-rodape.svg" alt="Rodapé: sessão ativa em Recife; feito com SVG animado e sem JavaScript" width="100%"/>
-</picture></a>
+<img src="assets/footer.svg" alt="Que a Força esteja com você. Frases originais, não são falas dos filmes. Projeto de fã, sem vínculo com a Lucasfilm." width="100%"/>
 
 </div>
