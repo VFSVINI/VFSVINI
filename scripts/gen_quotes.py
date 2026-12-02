@@ -19,7 +19,7 @@ quotes = importlib.import_module(f"quotes_{LANG}").quotes
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "dist")
 OUT.mkdir(parents=True, exist_ok=True)
 
-PER = 7.0     # segundos por frase
+PER = 18.0    # segundos por frase (tempo de ler com calma)
 SHOWN = 60    # frases por ciclo (cada letra vira um desenho; mais frases = arquivo mais pesado)
 W, H = 900, 124
 YELLOW = "#FFE81F"

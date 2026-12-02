@@ -23,6 +23,14 @@ BANDS = [
                            ("prometheus", "Prometheus")]),
 ]
 
+BRAND = {
+    "java": "#F89820", "springboot": "#6DB33F", "go": "#00ADD8", "python": "#FFD43B",
+    "javascript": "#F7DF1E", "html5": "#FF6A3D", "css3": "#3B9CFF", "threedotjs": "#E8EEF8",
+    "apacheecharts": "#FF4D6D", "leaflet": "#5BD94A",
+    "postgresql": "#6B9CFF", "timescale": "#FDB515", "redis": "#FF4B3E", "rabbitmq": "#FF7A1A",
+    "docker": "#3AA8FF", "githubactions": "#4C9DFF", "prometheus": "#FF6A3D",
+}
+
 W = 900
 ROW_H = 112
 TOP = 20
@@ -45,14 +53,16 @@ def hexagon(r):
 
 
 def tile(cx, cy, slug, name, color, idx):
+    color = BRAND.get(slug, color)
     dur = 4 + (idx % 5) * 0.6
     begin = -(idx * 0.45)
     return f"""<g transform="translate({cx} {cy})">
 <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/>
 <path d="{hexagon(R + 6)}" fill="{color}" opacity="0.10" filter="url(#soft)"><animate attributeName="opacity" values="0.06;0.2;0.06" dur="{dur}s" begin="{begin}s" repeatCount="indefinite"/></path>
-<path d="{hexagon(R)}" fill="#0a1226" stroke="{color}" stroke-width="1.6" stroke-opacity="0.85"/>
-<path d="{hexagon(R - 6)}" fill="none" stroke="{color}" stroke-width="0.6" stroke-opacity="0.35"/>
-<g transform="translate(-14 -14) scale({28 / icon_paths(slug)[1]:.4f})" fill="#EAF2FF">{icon_paths(slug)[0]}</g>
+<path d="{hexagon(R)}" fill="url(#g-{slug})" stroke="{color}" stroke-width="1.8" stroke-opacity="0.95"/>
+<path d="{hexagon(R - 6)}" fill="none" stroke="{color}" stroke-width="0.7" stroke-opacity="0.45"/>
+<circle r="2.2" fill="{color}" filter="url(#soft)"><animateMotion dur="{dur + 3:.1f}s" begin="{begin}s" repeatCount="indefinite" path="{hexagon(R + 3)}"/></circle>
+{icon_markup(slug, color)}
 </g>
 <path transform="translate(0 {R + 22})" fill="#AAB8E8" d="{outline(GOTHIC, name, 12.5, 1.2, max_w=SLOT - 8)}"/>
 </g>"""
@@ -78,6 +88,7 @@ def build():
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{T["alt_arsenal"]}">
 <title>{T["h_arsenal"]}</title>
 <defs>
+{gradients()}
 <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
 <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05070f"/><stop offset="1" stop-color="#0d1530"/></linearGradient>
 <linearGradient id="scanA" x1="0" x2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity="0"/><stop offset="0.5" stop-color="{BLUE}" stop-opacity="0.12"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></linearGradient>
@@ -92,6 +103,36 @@ def build():
 </svg>
 """
     (OUT / "arsenal.svg").write_text(svg, encoding="utf-8")
+
+
+def icon_markup(slug, color):
+    """Logo oficial colorida (Devicon, MIT) quando existe; senao a marca oficial (Simple Icons) na cor da marca."""
+    f = ICONS / "color" / f"{slug}.svg"
+    if f.exists():
+        raw = f.read_text(encoding="utf-8")
+        inner = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", raw, flags=re.S)
+        inner = re.sub(r'id="([^"]+)"', lambda m: f'id="{slug}-{m.group(1)}"', inner)
+        inner = re.sub(r'(?:xlink:)?href="#([^"]+)"', lambda m: f'href="#{slug}-{m.group(1)}"', inner)
+        inner = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{slug}-{m.group(1)})", inner)
+        return f'<g transform="translate(-19 -19) scale({38 / 128:.4f})">{inner}</g>'
+    paths, side = icon_paths(slug)
+    return f'<g transform="translate(-15 -15) scale({30 / side:.4f})" fill="{_clarear(color, 0.2)}">{paths}</g>'
+
+
+def _clarear(c, f=0.45):
+    """Mistura a cor da marca com branco para o icone se destacar no fundo tingido."""
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02X%02X%02X" % tuple(round(v + (255 - v) * f) for v in (r, g, b))
+
+
+def gradients():
+    """Fundo de cada hexagono: brilho suave na cor da marca."""
+    out = []
+    for _, _, items in BANDS:
+        for slug, _ in items:
+            c = BRAND.get(slug, "#4BD5EE")
+            out.append(f'<radialGradient id="g-{slug}" cx="0.5" cy="0.4" r="0.75"><stop offset="0" stop-color="{c}" stop-opacity="0.16"/><stop offset="1" stop-color="#0a1226" stop-opacity="1"/></radialGradient>')
+    return "".join(out)
 
 
 def _w(title):

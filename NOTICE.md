@@ -12,7 +12,7 @@ autorais.
 ## Créditos
 - Letras (convertidas em contorno vetorial): **SF Distant Galaxy** (ShyFonts, freeware, uso pessoal;
   nunca versionada, o workflow baixa a cada execução) e **News Cycle** (OFL, em `fonts/`).
-- Ícones do Arsenal: **Simple Icons** (CC0) e **Devicon** (MIT, ícone do Java).
+- Logos do Arsenal: **Devicon** (MIT, logos coloridas em `scripts/icons/color/`) e **Simple Icons** (CC0, marcas de Spring Boot, Three.js, ECharts, Leaflet e TimescaleDB, na cor da marca). As marcas pertencem aos respectivos donos.
 
 ## Como o XP e as patentes funcionam
 `XP = commits + 5 × pull requests + 3 × issues + 2 × revisões + 10 × estrelas + 2 × repositórios`
