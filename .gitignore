@@ -1,5 +1,8 @@
+# fonte freeware de uso pessoal: nunca versionar (o CI baixa a cada execucao)
+fonts/SFDistantGalaxy.ttf
 dist/
-dist-fin/
-fin-cache.json
+dist-local/
 __pycache__/
 *.pyc
+.cinema_frames/
+cinema/*.bak
