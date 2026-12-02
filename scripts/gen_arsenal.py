@@ -62,7 +62,7 @@ def tile(cx, cy, slug, name, color, idx):
 <path d="{hexagon(R)}" fill="url(#g-{slug})" stroke="{color}" stroke-width="1.8" stroke-opacity="0.95"/>
 <path d="{hexagon(R - 6)}" fill="none" stroke="{color}" stroke-width="0.7" stroke-opacity="0.45"/>
 <circle r="2.2" fill="{color}" filter="url(#soft)"><animateMotion dur="{dur + 3:.1f}s" begin="{begin}s" repeatCount="indefinite" path="{hexagon(R + 3)}"/></circle>
-<g transform="translate(-14 -14) scale({28 / icon_paths(slug)[1]:.4f})" fill="{_clarear(color)}">{icon_paths(slug)[0]}</g>
+{icon_markup(slug, color)}
 </g>
 <path transform="translate(0 {R + 22})" fill="#AAB8E8" d="{outline(GOTHIC, name, 12.5, 1.2, max_w=SLOT - 8)}"/>
 </g>"""
@@ -105,6 +105,20 @@ def build():
     (OUT / "arsenal.svg").write_text(svg, encoding="utf-8")
 
 
+def icon_markup(slug, color):
+    """Logo oficial colorida (Devicon, MIT) quando existe; senao a marca oficial (Simple Icons) na cor da marca."""
+    f = ICONS / "color" / f"{slug}.svg"
+    if f.exists():
+        raw = f.read_text(encoding="utf-8")
+        inner = re.sub(r"^.*?<svg[^>]*>|</svg>\s*$", "", raw, flags=re.S)
+        inner = re.sub(r'id="([^"]+)"', lambda m: f'id="{slug}-{m.group(1)}"', inner)
+        inner = re.sub(r'(?:xlink:)?href="#([^"]+)"', lambda m: f'href="#{slug}-{m.group(1)}"', inner)
+        inner = re.sub(r"url\(#([^)]+)\)", lambda m: f"url(#{slug}-{m.group(1)})", inner)
+        return f'<g transform="translate(-19 -19) scale({38 / 128:.4f})">{inner}</g>'
+    paths, side = icon_paths(slug)
+    return f'<g transform="translate(-15 -15) scale({30 / side:.4f})" fill="{_clarear(color, 0.2)}">{paths}</g>'
+
+
 def _clarear(c, f=0.45):
     """Mistura a cor da marca com branco para o icone se destacar no fundo tingido."""
     r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -117,7 +131,7 @@ def gradients():
     for _, _, items in BANDS:
         for slug, _ in items:
             c = BRAND.get(slug, "#4BD5EE")
-            out.append(f'<radialGradient id="g-{slug}" cx="0.5" cy="0.4" r="0.75"><stop offset="0" stop-color="{c}" stop-opacity="0.30"/><stop offset="1" stop-color="#0a1226" stop-opacity="1"/></radialGradient>')
+            out.append(f'<radialGradient id="g-{slug}" cx="0.5" cy="0.4" r="0.75"><stop offset="0" stop-color="{c}" stop-opacity="0.16"/><stop offset="1" stop-color="#0a1226" stop-opacity="1"/></radialGradient>')
     return "".join(out)
 
 
