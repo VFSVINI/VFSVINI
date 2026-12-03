@@ -74,7 +74,7 @@ def cenario(env, seed):
         mid += _montanhas(rng, "#120707", "#ff5a1a", -60, WORLD + 60, 60, 150, GROUND, 60, 130)
         for _ in range(7):                                  # rios de lava que cruzam o fundo
             x = rng.randint(0, WORLD)
-            mid += f'<path d="M{x} {GROUND - 90}C{x + 20} {GROUND - 60} {x - 20} {GROUND - 30} {x + 6} {GROUND}" stroke="#ff7a2a" stroke-opacity="0.55" stroke-width="3" fill="none" filter="url(#bl)"/>'
+            mid += f'<path d="M{x} {GROUND - 90}C{x + 20} {GROUND - 60} {x - 20} {GROUND - 30} {x + 6} {GROUND}" stroke="#ff7a2a" stroke-opacity="0.55" stroke-width="3" fill="none"/>'
     elif env == "templo":
         x = -40
         while x < WORLD + 40:
@@ -95,7 +95,7 @@ def cenario(env, seed):
             x += w_ + rng.randint(120, 220)
     mid += f'<rect x="-40" y="150" width="{WORLD + 80}" height="140" fill="url(#fg{env})"/>'
     mid += f'<rect x="-40" y="{GROUND + 1}" width="{WORLD + 80}" height="2" fill="{e["line"]}" opacity="0.5"/>'
-    mid += embers(random.Random(seed + 7), 34, 1.0, width=WORLD)
+    mid += embers(random.Random(seed + 7), 14, 1.0, width=WORLD)
     piso = (f'<rect x="-200" y="{GROUND + 1}" width="{WORLD + 400}" height="700" fill="url(#pi{env})"/>'
             + "".join(f'<line x1="-200" y1="{GROUND + dy}" x2="{WORLD + 200}" y2="{GROUND + dy}" stroke="{e["line"]}" stroke-opacity="{op}" stroke-width="1"/>'
                       for dy, op in ((10, 0.26), (26, 0.18), (52, 0.12), (96, 0.08), (170, 0.05), (300, 0.03))))
@@ -103,13 +103,13 @@ def cenario(env, seed):
     if env == "mustafar":
         for _ in range(14):                                 # rachaduras de lava no chao
             x = rng.randint(0, WORLD)
-            piso += f'<path d="M{x} {GROUND + 8}l{rng.randint(-60, 60)} {rng.randint(6, 40)}l{rng.randint(-40, 40)} {rng.randint(8, 30)}" stroke="#ff6a2a" stroke-opacity="0.6" stroke-width="2" fill="none" filter="url(#bl)"/>'
+            piso += f'<path d="M{x} {GROUND + 8}l{rng.randint(-60, 60)} {rng.randint(6, 40)}l{rng.randint(-40, 40)} {rng.randint(8, 30)}" stroke="#ff6a2a" stroke-opacity="0.6" stroke-width="2" fill="none"/>'
     fore = ""
     fr = random.Random(seed + 3)
     for xf in (-90, WORLD + 10):
-        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{fr.randint(70, 100)}" height="340" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
-    fore += f'<rect x="-60" y="300" width="{WORLD + 120}" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
-    fore += embers(random.Random(seed + 9), 18, 2.0, blur=True, width=WORLD)
+        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{fr.randint(70, 100)}" height="340" fill="url(#pilarG)" opacity="0.92"/>'
+    fore += f'<rect x="-60" y="300" width="{WORLD + 120}" height="80" fill="url(#baseG)"/>'
+    fore += embers(random.Random(seed + 9), 6, 2.0, width=WORLD)
     return far, mid, piso, fore
 
 
@@ -531,7 +531,6 @@ def construir(cfg):
 <rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.05"/>
 <rect width="{W}" height="{H}" fill="url(#vig)"/>
 <rect width="{W}" height="{H}" fill="#fff" opacity="0">{a_opacity(flash_frames(flashes))}</rect>
-<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.035"/>
 <rect width="{W}" height="22" fill="#000"/><rect y="{H - 22}" width="{W}" height="22" fill="#000"/>
 <rect width="{W}" height="{H}" fill="#000" opacity="1">{a24([(0, 1), (0.9, 0), (57.6, 0), (58.7, 1)])}</rect>
 </g>

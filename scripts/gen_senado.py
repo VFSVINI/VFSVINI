@@ -47,7 +47,7 @@ class SFighter(Fighter):
         shadow = a_translate([(t, x - self.bx, 0) for t, x, y in self.pos])
         tag = text_path(GOTHIC, name, 13, 3, 0, 34 if self.n > 0 else 52, name_color, "middle") if name else ""
         return f"""<g transform="translate({self.bx} {GROUND})">
-<g>{shadow}{tag}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="{pool}" opacity="0.2" filter="url(#bl)"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
+<g>{shadow}{tag}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="url(#{'glowR' if pool[1:3] >= 'c0' else 'glowL'})" opacity="0.95"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
 <g>{a_translate(self.pos_off())}
 <g>{gd.a_rotate(self.flip, 0, self.cy)}
 <g>{a_squash(self.squash)}
@@ -252,7 +252,7 @@ def cenario():
         mid += f'<polygon points="{sx},0 {sx + 70},0 {sx + 190},{GROUND} {sx - 90},{GROUND}" fill="url(#{cor})"/>'
     mid += f'<rect x="-40" y="150" width="{WORLD + 80}" height="140" fill="url(#fogG)"/>'
     mid += f'<rect x="-40" y="{GROUND + 1}" width="{WORLD + 80}" height="2" fill="url(#floorD)"/>'
-    mid += embers(random.Random(8), 30, 1.0, width=WORLD)
+    mid += embers(random.Random(8), 14, 1.0, width=WORLD)
     piso = (f'<rect x="-200" y="{GROUND + 1}" width="{WORLD + 400}" height="700" fill="url(#pisoG)"/>'
             + "".join(f'<line x1="-200" y1="{GROUND + dy}" x2="{WORLD + 200}" y2="{GROUND + dy}" stroke="#4bd5ee" stroke-opacity="{op}" stroke-width="1"/>'
                       for dy, op in ((10, 0.22), (26, 0.16), (52, 0.11), (96, 0.07), (170, 0.045), (300, 0.025))))
@@ -261,9 +261,9 @@ def cenario():
     fore = ""
     fr = random.Random(17)
     for xf in (-90, WORLD + 10):
-        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{fr.randint(70, 100)}" height="340" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
-    fore += f'<rect x="-60" y="300" width="{WORLD + 120}" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
-    fore += embers(random.Random(9), 18, 2.0, blur=True, width=WORLD)
+        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{fr.randint(70, 100)}" height="340" fill="url(#pilarG)" opacity="0.92"/>'
+    fore += f'<rect x="-60" y="300" width="{WORLD + 120}" height="80" fill="url(#baseG)"/>'
+    fore += embers(random.Random(9), 6, 2.0, width=WORLD)
     return far, mid, piso, fore
 
 
@@ -610,7 +610,6 @@ def build():
 <rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.05"/>
 <rect width="{W}" height="{H}" fill="url(#vig)"/>
 <rect width="{W}" height="{H}" fill="#fff" opacity="0">{a_opacity(flash_frames(flashes))}</rect>
-<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.035"/>
 <rect width="{W}" height="22" fill="#000"/><rect y="{H - 22}" width="{W}" height="22" fill="#000"/>
 <rect width="{W}" height="{H}" fill="#000" opacity="1">{a24([(0, 1), (0.9, 0), (57.6, 0), (58.7, 1)])}</rect>
 </g>
