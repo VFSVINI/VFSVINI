@@ -391,6 +391,8 @@ def body_maul(arm):
 <path d="M-14 -150L14 -150L33 -138L32 -70L-32 -70L-33 -138Z" fill="#23232c"/><path d="M0 -148L0 -72M-16 -140L-18 -72M16 -140L18 -72" stroke="#0f0f14" stroke-width="1.6" fill="none"/>
 <rect x="-32" y="-78" width="64" height="9" fill="#2a2a33"/><rect x="-6" y="-77" width="12" height="7" rx="2" fill="#aeb6c4"/>
 <rect x="39" y="-140" width="15" height="60" rx="7" fill="#17171d"/><circle cx="46" cy="-80" r="6" fill="#c1241c"/>
+<rect x="-9" y="-166" width="18" height="22" rx="5" fill="#a81d17"/><path d="M-9 -152L9 -152" stroke="#120a0a" stroke-width="2.4"/>
+<g transform="translate(0 10)">
 <path d="M-14 -197L-20 -214L-8 -201Z M-7 -200L-8 -220L-1 -202Z M0 -201L2 -222L7 -201Z M8 -200L14 -217L12 -198Z M14 -196L22 -209L16 -193Z" fill="#120a0a"/>
 <circle cx="0" cy="-182" r="17" fill="#c1241c"/>
 <path d="M-17 -183Q-9 -192 0 -183Q9 -192 17 -183Q9 -177 0 -179Q-9 -177 -17 -183Z" fill="#120a0a"/>
@@ -398,6 +400,7 @@ def body_maul(arm):
 <ellipse cx="-6" cy="-182" rx="3.3" ry="1.5" fill="#ffd23f"/><ellipse cx="6" cy="-182" rx="3.3" ry="1.5" fill="#ffd23f"/>
 <path d="M-11.5 -187.5L-3 -183.4M11.5 -187.5L3 -183.4" stroke="#120a0a" fill="none" stroke-width="2.4" stroke-linecap="round"/>
 <path d="M-5 -170.6Q0 -174.6 5 -170.6" stroke="#120a0a" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+</g>
 <g>{a_rotate(arm, -44, -136)}
 <rect x="-74" y="-141" width="30" height="10" rx="5" fill="#17171d" stroke="#25252d"/>
 <circle cx="-76" cy="-136" r="5.5" fill="#c1241c"/>
@@ -419,8 +422,8 @@ def glow_dooku(arm):
 
 def glow_maul(arm, twirls=()):
     """Sabre de duas laminas. Nos intervalos `twirls` (t0, t1) ele gira em torno da mao e forma um disco de luz."""
-    eyes = ('<ellipse cx="-6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
-            '<ellipse cx="6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>')
+    eyes = ('<ellipse cx="-6" cy="-172" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
+            '<ellipse cx="6" cy="-172" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>')
     laminas = (blade(-110, -136, 5.5, 92, "#ff2a2a", "#ffe3e3", direction=-1)
                + blade(-48, -136, 5.5, 78, "#ff2a2a", "#ffe3e3"))
     if twirls:
@@ -1447,9 +1450,9 @@ def build():
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="none" stroke="{YELLOW}" stroke-opacity="0.45"/>
 </svg>
 """
-    (OUT / "duelo.svg").write_text(svg, encoding="utf-8")
+    (OUT / "_duelo_parte.svg").write_text(svg, encoding="utf-8")
 
 
 if __name__ == "__main__":
     build()
-    print("duelo.svg", (OUT / "duelo.svg").stat().st_size // 1024, "KB")
+    print("parte do duelo", (OUT / "_duelo_parte.svg").stat().st_size // 1024, "KB")
