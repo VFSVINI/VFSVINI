@@ -16,6 +16,9 @@ from texts import T
 W, H = 900, 372
 DUR_CAM = 24.0   # ciclo da camera: dois atos de 12 s sobre a mesma coreografia
 GROUND = 290
+WORLD_W = 2600          # arena larga: 4 duelos lado a lado, a camera corta entre eles
+DUELOS_DX = (1050, 1850)  # deslocamento em x dos duelos C e D em relacao ao duelo A
+DUELOS_DT = (12.0, 6.0)   # defasagem no tempo (s): cada duelo mostra um trecho diferente da luta
 DUR = 24.0
 YELLOW = "#FFE81F"
 
@@ -144,10 +147,11 @@ class Fighter:
     def pos_off(self):
         return [(t, x - self.bx, y) for t, x, y in self.pos]
 
-    def render(self, body, glow="", rim="rimBlue", pool="#4bd5ee"):
+    def render(self, body, glow="", rim="rimBlue", pool="#4bd5ee", name="", name_color="#fff"):
         shadow = a_translate([(t, x - self.bx, 0) for t, x, y in self.pos])
+        tag = text_path(GOTHIC, name, 13, 3, 0, 34 if self.n > 0 else 52, name_color, "middle") if name else ""
         return f"""<g transform="translate({self.bx} {GROUND})">
-<g>{shadow}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="{pool}" opacity="0.2" filter="url(#bl)"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
+<g>{shadow}{tag}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="{pool}" opacity="0.2" filter="url(#bl)"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
 <g>{a_translate(self.pos_off())}
 <g>{a_rotate(self.flip, 0, self.cy)}
 <g>{a_facing(self.face_f, self.sc, self.n)}
@@ -157,6 +161,12 @@ class Fighter:
 
 
 IMPACTS, RINGS, DUSTS, SWOOSH, SHOCK = [], [], [], [], []
+DUST_EVENTS, SHOCK_EVENTS = [], []   # (x, t) e (x, y, t): servem de molde para os duelos clonados
+
+
+def add_dust(x, t):
+    DUST_EVENTS.append((x, t))
+    DUSTS.append(dust(x, t))
 
 
 def clash(t, a, b, big=1.0, dy=-4):
@@ -308,6 +318,112 @@ def glow_emperor(arm):
 
 
 # ====================================================================== efeitos
+
+# ---------------------------------------------------------------- novos lutadores
+def body_anakin(arm):
+    """Moldura de Obi-Wan (ombro do sabre em 24,-142): manto escuro, cabelo escuro e a cicatriz."""
+    return f"""<path d="M-28 -150L-46 -4L46 -4L28 -150Z" fill="#5b452e"/>
+<rect x="-17" y="-60" width="14" height="56" rx="4" fill="#2e251c"/><rect x="3" y="-60" width="14" height="56" rx="4" fill="#2e251c"/>
+<rect x="-19" y="-14" width="17" height="12" rx="4" fill="#0e0b08"/><rect x="2" y="-14" width="17" height="12" rx="4" fill="#0e0b08"/>
+<rect x="-24" y="-150" width="48" height="94" rx="12" fill="#43362a"/>
+<rect x="-24" y="-92" width="48" height="9" fill="#1d1610"/><rect x="-6" y="-92" width="12" height="9" rx="2" fill="#a89464"/>
+<rect x="-34" y="-146" width="12" height="52" rx="6" fill="#43362a"/><circle cx="-28" cy="-92" r="6" fill="#0e0b08"/>
+<circle cx="0" cy="-168" r="17" fill="#e3b690"/>
+<path d="M-19 -171Q-22 -196 0 -195Q22 -196 19 -171Q13 -181 0 -179Q-13 -181 -19 -171Z" fill="#1b130b"/>
+<path d="M-17 -168L-17 -157L-13 -164Z M17 -168L17 -157L13 -164Z" fill="#1b130b"/>
+<path d="M4 -176L9 -163" stroke="#b96a55" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<ellipse cx="-6" cy="-167.6" rx="2.3" ry="1.2" fill="#2a1a0a"/><ellipse cx="6" cy="-167.6" rx="2.3" ry="1.2" fill="#2a1a0a"/>
+<path d="M-10 -172.2L-3 -169.6M10 -172.2L3 -169.6" stroke="#1b130b" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M-4.2 -160.6Q0 -163 4.2 -160.6" stroke="#8a4a38" fill="none" stroke-width="1.5" stroke-linecap="round"/>
+<g>{a_rotate(arm, 24, -142)}
+<rect x="24" y="-147" width="28" height="10" rx="5" fill="#43362a"/>
+<circle cx="54" cy="-142" r="6" fill="#1a1410"/>
+<rect x="52" y="-145" width="16" height="6" rx="1.5" fill="#9aa3b2"/><rect x="58" y="-145" width="2" height="6" fill="#4a5160"/>
+</g>"""
+
+
+def body_mace(arm):
+    """Moldura de Obi-Wan: careca, pele escura e manto de tom terra."""
+    return f"""<path d="M-28 -150L-48 -4L48 -4L28 -150Z" fill="#6b5736"/>
+<rect x="-17" y="-60" width="14" height="56" rx="4" fill="#3a2d1c"/><rect x="3" y="-60" width="14" height="56" rx="4" fill="#3a2d1c"/>
+<rect x="-19" y="-14" width="17" height="12" rx="4" fill="#1c140b"/><rect x="2" y="-14" width="17" height="12" rx="4" fill="#1c140b"/>
+<rect x="-24" y="-150" width="48" height="94" rx="12" fill="#c2a878"/>
+<rect x="-24" y="-92" width="48" height="9" fill="#4a3820"/><rect x="-6" y="-92" width="12" height="9" rx="2" fill="#c9a24a"/>
+<rect x="-34" y="-146" width="12" height="52" rx="6" fill="#c2a878"/><circle cx="-28" cy="-92" r="6" fill="#86573a"/>
+<circle cx="0" cy="-168" r="17" fill="#86573a"/>
+<ellipse cx="-4" cy="-181" rx="9" ry="4" fill="#b07c55" opacity="0.5"/>
+<path d="M-7 -178Q0 -180.5 7 -178M-5 -175.5Q0 -177 5 -175.5" stroke="#6a402a" fill="none" stroke-width="1"/>
+<ellipse cx="-6" cy="-167.6" rx="2.3" ry="1.2" fill="#1a0f08"/><ellipse cx="6" cy="-167.6" rx="2.3" ry="1.2" fill="#1a0f08"/>
+<path d="M-11 -172.5L-2.5 -169.4M11 -172.5L2.5 -169.4" stroke="#1e1008" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M-4.6 -160.8Q0 -164 4.6 -160.8" stroke="#4a2a18" fill="none" stroke-width="1.7" stroke-linecap="round"/>
+<g>{a_rotate(arm, 24, -142)}
+<rect x="24" y="-147" width="28" height="10" rx="5" fill="#c2a878"/>
+<circle cx="54" cy="-142" r="6" fill="#86573a"/>
+<rect x="52" y="-145" width="16" height="6" rx="1.5" fill="#9aa3b2"/><rect x="58" y="-145" width="2" height="6" fill="#4a5160"/>
+</g>"""
+
+
+def body_dooku(arm):
+    """Moldura de Vader (ombro do sabre em -44,-136): capa preta forrada de vermelho, cabelo e barba brancos, cabo curvo."""
+    return f"""<path d="M-36 -146L-58 0L58 0L36 -146Z" fill="#120a0d"/><path d="M-13 -146L-24 0L24 0L13 -146Z" fill="#4a0d14"/>
+<rect x="-20" y="-40" width="17" height="40" rx="5" fill="#1a1115"/><rect x="3" y="-40" width="17" height="40" rx="5" fill="#1a1115"/>
+<path d="M-14 -150L14 -150L32 -138L31 -70L-31 -70L-32 -138Z" fill="#2a1e24"/><path d="M0 -148L0 -72M-16 -140L-18 -72M16 -140L18 -72" stroke="#14090d" stroke-width="1.6" fill="none"/>
+<rect x="-31" y="-78" width="62" height="8" fill="#2e2026"/><rect x="-6" y="-77" width="12" height="6" rx="2" fill="#aeb6c4"/>
+<rect x="39" y="-140" width="15" height="60" rx="7" fill="#1d1418"/>
+<path d="M-23 -148L-32 -178L-17 -162L-9 -180L0 -162L9 -180L17 -162L32 -178L23 -148Z" fill="#120a0d"/>
+<circle cx="0" cy="-182" r="16" fill="#e4d2b4"/>
+<path d="M-17 -184Q-19 -205 0 -205Q19 -205 17 -184Q12 -193 0 -192Q-12 -193 -17 -184Z" fill="#e9e9ee"/>
+<path d="M-12 -176Q-13 -160 0 -157Q13 -160 12 -176Q6 -167 0 -167Q-6 -167 -12 -176Z" fill="#e0e0e6"/>
+<ellipse cx="-6" cy="-182.8" rx="2.4" ry="1.2" fill="#2a1c10"/><ellipse cx="6" cy="-182.8" rx="2.4" ry="1.2" fill="#2a1c10"/>
+<path d="M-10.5 -187.5L-3 -184.4M10.5 -187.5L3 -184.4" stroke="#8d8d98" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M-4 -171.5Q0 -174.5 4 -171.5" stroke="#8a6a5a" fill="none" stroke-width="1.4" stroke-linecap="round"/>
+<g>{a_rotate(arm, -44, -136)}
+<rect x="-74" y="-141" width="30" height="10" rx="5" fill="#1d1418" stroke="#2a2026"/>
+<circle cx="-76" cy="-136" r="5.5" fill="#e4d2b4"/>
+<path d="M-78 -141Q-88 -142 -99 -132L-101 -136Q-90 -148 -78 -146Z" fill="#9aa3b2"/><path d="M-84 -143Q-90 -141 -95 -137" stroke="#4a5160" stroke-width="1.6" fill="none"/>
+</g>"""
+
+
+def body_maul(arm):
+    """Moldura de Vader: pele vermelha tatuada de preto, chifres e sabre de duas laminas."""
+    return f"""<path d="M-36 -146L-62 0L62 0L36 -146Z" fill="#0c0c10"/>
+<rect x="-20" y="-40" width="17" height="40" rx="5" fill="#0f0f14"/><rect x="3" y="-40" width="17" height="40" rx="5" fill="#0f0f14"/>
+<path d="M-14 -150L14 -150L33 -138L32 -70L-32 -70L-33 -138Z" fill="#23232c"/><path d="M0 -148L0 -72M-16 -140L-18 -72M16 -140L18 -72" stroke="#0f0f14" stroke-width="1.6" fill="none"/>
+<rect x="-32" y="-78" width="64" height="9" fill="#2a2a33"/><rect x="-6" y="-77" width="12" height="7" rx="2" fill="#aeb6c4"/>
+<rect x="39" y="-140" width="15" height="60" rx="7" fill="#17171d"/><circle cx="46" cy="-80" r="6" fill="#c1241c"/>
+<path d="M-14 -197L-20 -214L-8 -201Z M-7 -200L-8 -220L-1 -202Z M0 -201L2 -222L7 -201Z M8 -200L14 -217L12 -198Z M14 -196L22 -209L16 -193Z" fill="#120a0a"/>
+<circle cx="0" cy="-182" r="17" fill="#c1241c"/>
+<path d="M-17 -183Q-9 -192 0 -183Q9 -192 17 -183Q9 -177 0 -179Q-9 -177 -17 -183Z" fill="#120a0a"/>
+<path d="M0 -199L0 -165" stroke="#120a0a" stroke-width="3.2"/><path d="M-14 -172L-6 -168M14 -172L6 -168M-12 -177L-6 -175M12 -177L6 -175" stroke="#120a0a" stroke-width="2.2" fill="none"/>
+<ellipse cx="-6" cy="-182" rx="3.3" ry="1.5" fill="#ffd23f"/><ellipse cx="6" cy="-182" rx="3.3" ry="1.5" fill="#ffd23f"/>
+<path d="M-11.5 -187.5L-3 -183.4M11.5 -187.5L3 -183.4" stroke="#120a0a" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M-5 -170.6Q0 -174.6 5 -170.6" stroke="#120a0a" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+<g>{a_rotate(arm, -44, -136)}
+<rect x="-74" y="-141" width="30" height="10" rx="5" fill="#17171d" stroke="#25252d"/>
+<circle cx="-76" cy="-136" r="5.5" fill="#c1241c"/>
+<rect x="-110" y="-139" width="62" height="6" rx="2" fill="#9aa3b2"/><rect x="-84" y="-140.5" width="12" height="9" rx="1.5" fill="#4a5160"/>
+</g>"""
+
+
+def glow_anakin(arm):
+    return f'<g>{a_rotate(arm, 24, -142)}{blade(68, -142, 5.5, 88, "#3d8bff", "#e3efff")}</g>'
+
+
+def glow_mace(arm):
+    return f'<g>{a_rotate(arm, 24, -142)}{blade(68, -142, 5.5, 88, "#b45cff", "#f6e6ff")}</g>'
+
+
+def glow_dooku(arm):
+    return f'<g>{a_rotate(arm, -44, -136)}{blade(-100, -136, 5.5, 100, "#ff5a2a", "#ffe9de", direction=-1)}</g>'
+
+
+def glow_maul(arm):
+    eyes = ('<ellipse cx="-6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
+            '<ellipse cx="6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>')
+    return (f'<g>{a_rotate(arm, -44, -136)}{blade(-110, -136, 5.5, 92, "#ff2a2a", "#ffe3e3", direction=-1)}'
+            f'{blade(-48, -136, 5.5, 78, "#ff2a2a", "#ffe3e3")}</g>{eyes}')
+
+
 def spark(c, t0, big=1.0):
     x, y = c
     rays = "".join(
@@ -545,7 +661,7 @@ def choreograph(obi, vader, yoda, emp, rng):
     # poeira nos pousos
     for x, t in [(1.85 * 0 + 655, 1.85), (560, 2.95), (400, 3.75), (410, 5.7), (285, 6.9), (120, 8.7), (785, 8.9),
                  (590, 9.65), (125, 11.7), (595, 11.5), (232, 3.8), (330, 9.0)]:
-        DUSTS.append(dust(x, t))
+        add_dust(x, t)
     # rastros dos sabres antes de cada choque
     for t, _ in ca:
         SWOOSH.append(swoosh(obi, t, t - 0.4))
@@ -556,8 +672,9 @@ def choreograph(obi, vader, yoda, emp, rng):
     # Forca de Vader em 5.0 empurra o Obi-Wan
     vp = vader.pivot_w(5.0)
     SHOCK.append(shock((vp[0] + 30, vp[1] + 4), 5.0))
+    SHOCK_EVENTS.append((vp[0] + 30, vp[1] + 4, 5.0))
     for x, t in [(170, 13.0), (630, 13.3), (470, 15.9), (840, 16.1), (325, 17.8), (525, 19.3), (120, 22.7), (590, 22.8)]:
-        DUSTS.append(dust(x, t))
+        add_dust(x, t)
     for t, _ in ca2:
         SWOOSH.append(swoosh(obi, t, t - 0.4))
         SWOOSH.append(swoosh(vader, t, t - 0.4))
@@ -566,6 +683,7 @@ def choreograph(obi, vader, yoda, emp, rng):
         SWOOSH.append(swoosh(emp, t, t - 0.4))
     vp2 = vader.pivot_w(18.3)
     SHOCK.append(shock((vp2[0] + 30, vp2[1] + 4), 18.3))
+    SHOCK_EVENTS.append((vp2[0] + 30, vp2[1] + 4, 18.3))
     yp3 = yoda.pivot_w(18.75)
     SHOCK.append(shock((yp3[0] - 40, yp3[1] + 4), 18.75, color="#a8f0a8"))
     return bolts, tip_flicker, bolts2, flicker2
@@ -605,7 +723,12 @@ def cam_layer(k, frames, content):
 
 
 def clamp_focus(S, x, y):
-    return (min(max(x, 450 / S), W - 450 / S), min(max(y, 186 / S), H - 186 / S))
+    """Mantem o enquadramento dentro da arena; com zoom menor que 1 (plano geral) centraliza."""
+    lo, hi = 450 / S, WORLD_W - 450 / S
+    fx = (lo + hi) / 2 if lo > hi else min(max(x, lo), hi)
+    lo, hi = 186 / S, H - 186 / S
+    fy = (lo + hi) / 2 if lo > hi else min(max(y, lo), hi)
+    return (fx, fy)
 
 
 def burst(c, t0, big, rng):
@@ -626,10 +749,10 @@ def burst(c, t0, big, rng):
     return f'<g transform="translate({_f(c[0])} {_f(c[1])})">{"".join(out)}</g>'
 
 
-def embers(rng, n, layer_scale, blur=False):
+def embers(rng, n, layer_scale, blur=False, width=W):
     out = []
     for i in range(n):
-        x = rng.uniform(0, W)
+        x = rng.uniform(0, width)
         dur = rng.uniform(7, 14)
         r = rng.uniform(0.7, 1.9) * layer_scale
         sway = rng.uniform(10, 34) * rng.choice([-1, 1])
@@ -652,6 +775,85 @@ def a24(frames, attr="opacity"):
     vals = ";".join(_f(v, 3) for _, v in fr)
     kt = ";".join(_f(min(t / DUR_CAM, 1.0), 4) for t, _ in fr)
     return f'<animate attributeName="{attr}" values="{vals}" keyTimes="{kt}" dur="{DUR_CAM:g}s" repeatCount="indefinite"/>'
+
+
+
+# ====================================================================== duelos clonados: mesma luta, outro tempo, outro lugar
+def shift_cont(frames, dt, xoff=0.0):
+    """Atrasa em dt segundos uma lista continua [(t, v...)] com o ciclo fechando (valor final = inicial)."""
+    src = _norm(frames)
+    dt %= DUR
+    start = interp(src, (DUR - dt) % DUR)
+    pts = []
+    for k, (t, *vals) in enumerate(src):
+        tn = t + dt
+        if tn > DUR + 1e-9:
+            tn -= DUR
+        pts.append((tn, 0 if k == len(src) - 1 else 1, tuple(vals)))
+    pts.sort(key=lambda p: (p[0], p[1]))
+    mx = (lambda v: (v[0] + xoff,) + tuple(v[1:])) if xoff else (lambda v: tuple(v))
+    out = [(0.0,) + mx(start)] + [(tn,) + mx(v) for tn, _, v in pts] + [(DUR,) + mx(start)]
+    return out
+
+
+def shift_face(face, dt):
+    """Atrasa a lista discreta [(t, +1|-1)] de direcao do olhar."""
+    dt %= DUR
+
+    def at(t):
+        cur = face[0][1]
+        for ft, fv in face:
+            if ft <= t + 1e-9:
+                cur = fv
+        return cur
+    pts = sorted(((ft + dt) % DUR, fv) for ft, fv in face)
+    return [(0.0, at((DUR - dt) % DUR))] + [(t, v) for t, v in pts if t > 1e-9]
+
+
+def clone_fighter(src, name, color, dt, dx):
+    f = Fighter(name, src.bx + dx, src.sc, src.n, src.pv, (src.r0, src.r1), src.cy, color,
+                pos=shift_cont(src.pos, dt, xoff=dx), face=shift_face(src.face_f, dt), flip=shift_cont(src.flip, dt),
+                pivot2=src.pv2)
+    f.theta = shift_cont(src.theta, dt)
+    f.alpha = shift_cont(src.alpha, dt)
+    return f
+
+
+def camera_arena(impacts):
+    """Roteiro da camera para varios duelos simultaneos. impacts = [(t, ponto, forca, duelo)].
+
+    Abre em plano geral, corta de um duelo para outro (o menos mostrado primeiro), aproxima antes de cada choque,
+    segura a imagem e fecha em plano geral no climax. Devolve (quadros da camera, choques enquadrados)."""
+    wide = (1250, 192)   # centro do conjunto dos quatro duelos
+    centro = {}
+    for _, c, _, d in impacts:
+        centro.setdefault(d, []).append(c[0])
+    centro = {d: sum(v) / len(v) for d, v in centro.items()}
+    raw = [(0.0, 0.38, wide), (2.1, 0.38, wide)]
+    shots, vistos, ultimo, t_cur = [], {d: 0 for d in centro}, None, 3.0
+    while t_cur < 21.0:
+        cand = [i for i in impacts if t_cur + 0.65 <= i[0] <= min(t_cur + 2.3, 21.9) and i[2] >= 1.0 and i[3] != ultimo]
+        if not cand:
+            t_cur += 0.4
+            continue
+        cand.sort(key=lambda i: (vistos[i[3]], -i[2], i[0]))
+        t, c, big, d = cand[0]
+        vistos[d] += 1
+        ultimo = d
+        zoom = 1.9 + 0.2 * min(big, 1.5)
+        raw += [(t - 0.75, 1.3, (centro[d], 196)), (t - 0.12, zoom, c), (t + 0.5, zoom, c)]
+        shots.append((t, big))
+        t_cur = t + 0.9
+    raw += [(22.4, 0.38, wide), (24.0, 0.38, wide)]
+    out = []
+    for t, S, f in raw:
+        x, y = clamp_focus(S, *f)
+        out.append((t, S, x, y))
+    out.sort(key=lambda q: q[0])
+    for i in range(1, len(out)):
+        if out[i][0] <= out[i - 1][0]:
+            out[i] = (out[i - 1][0] + 0.01,) + out[i][1:]
+    return out, shots
 
 
 def camera_script(I):
@@ -714,53 +916,99 @@ COLUNAS_VAR = f"""<rect x="14" y="44" width="30" height="246" fill="url(#colG)" 
 def build():
     rng = random.Random(21)
     names = T["duel_names"]
-    IMPACTS.clear(), DUSTS.clear(), SWOOSH.clear(), SHOCK.clear()
+    IMPACTS.clear(), DUSTS.clear(), SWOOSH.clear(), SHOCK.clear(), DUST_EVENTS.clear(), SHOCK_EVENTS.clear()
     obi, vader, yoda, emp = build_fighters()
     extend_act2(obi, vader, yoda, emp)
     bolts, tip_flicker, bolts2, flicker2 = choreograph(obi, vader, yoda, emp, rng)
 
+    # ---- duelos C (Mace Windu x Darth Maul) e D (Anakin x Darth Tyranus): a coreografia do duelo A, defasada no tempo e no espaco
+    A_TIMES = {1.2, 2.35, 4.3, 6.5, 9.4, 10.2, 11.0, 13.0, 13.4, 13.8, 16.0, 17.2, 20.4, 23.1}
+    a_impacts = [(t, c, big) for t, c, big in IMPACTS if round(t, 2) in A_TIMES]
+    tagged = [(t, c, big, "A" if round(t, 2) in A_TIMES else "B") for t, c, big in IMPACTS]
+    elenco = {"C": (("MACE WINDU", "#b45cff", glow_mace, body_mace, "rimPurple", "#b45cff", "mace", "#C58CFF"),
+                    ("DARTH MAUL", "#ff2a2a", glow_maul, body_maul, "rimRed", "#ff3a3a", "maul", "#FF6B6B")),
+              "D": (("ANAKIN SKYWALKER", "#3d8bff", glow_anakin, body_anakin, "rimBlue", "#3d8bff", "anakin", "#6FA8FF"),
+                    ("DARTH TYRANUS", "#ff5a2a", glow_dooku, body_dooku, "rimRed", "#ff3a3a", "tyranus", "#FF7A4A"))}
+    extras = []
+    for (duelo, dx, dt) in (("C", DUELOS_DX[0], DUELOS_DT[0]), ("D", DUELOS_DX[1], DUELOS_DT[1])):
+        (jn, jc, jglow, jbody, jrim, jpool, jkey, jlab), (sn, sc_, sglow, sbody, srim, spool, skey, slab) = elenco[duelo]
+        jedi = clone_fighter(obi, jn, jc, dt, dx)
+        sith = clone_fighter(vader, sn, sc_, dt, dx)
+        for t, c, big in a_impacts:
+            tn = (t + dt) % DUR
+            IMPACTS.append((tn, (c[0] + dx, c[1]), big))
+            tagged.append((tn, (c[0] + dx, c[1]), big, duelo))
+            SWOOSH.append(swoosh(jedi, tn, (tn - 0.4) % DUR))
+            SWOOSH.append(swoosh(sith, tn, (tn - 0.4) % DUR))
+        for x, t in DUST_EVENTS:
+            if x < 540:
+                DUSTS.append(dust(x + dx, (t + dt) % DUR))
+        for x, y, t in SHOCK_EVENTS:
+            SHOCK.append(shock((x + dx, y), (t + dt) % DUR))
+        nome_j = names.get(jkey, jn)
+        nome_s = names.get(skey, sn)
+        extras.append(jedi.render(jbody(jedi.alpha), jglow(jedi.alpha), jrim, jpool, nome_j, jlab))
+        extras.append(sith.render(sbody(sith.alpha), sglow(sith.alpha), srim, spool, nome_s, slab))
+
     bodies = [
-        obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee"),
-        vader.render(body_vader(vader.alpha), glow_vader(vader.alpha), "rimRed", "#ff3a3a"),
-        yoda.render(body_yoda(yoda.alpha), glow_yoda(yoda.alpha), "rimGreen", "#4cff4c"),
-        emp.render(body_emperor(emp.alpha, emp.alpha2), glow_emperor(emp.alpha), "rimRed", "#ff3a3a"),
-    ]
+        obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee", names["obi"], "#4BD5EE"),
+        vader.render(body_vader(vader.alpha), glow_vader(vader.alpha), "rimRed", "#ff3a3a", names["vader"], "#FF6B6B"),
+        yoda.render(body_yoda(yoda.alpha), glow_yoda(yoda.alpha), "rimGreen", "#4cff4c", names["yoda"], "#8FE08A"),
+        emp.render(body_emperor(emp.alpha, emp.alpha2), glow_emperor(emp.alpha), "rimRed", "#ff3a3a", names["emp"], "#FF5A5A"),
+    ] + extras
+
     sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
     bursts = "".join(burst(c, t, big, random.Random(int(t * 100))) for t, c, big in IMPACTS)
-    big_hits = [(t, big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 1.5), (3.8, 0.6)]
-    flashes = [(t, 0.04 + 0.025 * big) for t, c, big in IMPACTS if big >= 1.3] + [(5.0, 0.1), (3.8, 0.05)]
-    I = {t: c for t, c, big in IMPACTS}
-    cam = camera_script(I)
+    cam, shots = camera_arena(tagged)
+    big_hits = [(t, big) for t, big in shots if big >= 1.0]
+    flashes = [(t, 0.04 + 0.025 * big) for t, big in shots if big >= 1.3]
 
-    # luz que reage a cada golpe: clarao colorido no cenario ao redor do choque
     lights = "".join(
         f'<g transform="translate({_f(c[0])} {_f(c[1])})" opacity="0">{a_opacity([(t - 0.03, 0), (t, 0.30 * min(big, 1.5)), (t + 0.4, 0)])}<ellipse rx="{_f(95 * big + 40)}" ry="{_f(62 * big + 28)}" fill="url(#hitL)"/></g>'
         for t, c, big in IMPACTS)
+    streaks = "".join(
+        f'<rect x="0" y="183" width="{W}" height="6" fill="url(#flare)" opacity="0">{a24([(t - 0.03, 0), (t, 0.9), (t + 0.35, 0)])}</rect>'
+        for t, big in shots if big >= 1.0)
 
-    # faixa anamorfica horizontal nos choques em que a camera esta em close
-    streaks = []
-    for tc, S, fx, fy in cam:
-        if S >= 1.8 and any(abs(ti - tc) < 0.25 for ti, _, _ in IMPACTS):
-            streaks.append(f'<rect x="0" y="183" width="{W}" height="6" fill="url(#flare)" opacity="0">{a24([(tc - 0.03, 0), (tc, 0.9), (tc + 0.35, 0)])}</rect>')
-    streaks = "".join(streaks)
+    glows = ""
+    for dx in (0, *DUELOS_DX):
+        glows += (f'<ellipse cx="{150 + dx}" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="{320 + dx}" cy="262" rx="150" ry="85" fill="url(#glowR)"/>')
+    glows += '<ellipse cx="610" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="770" cy="262" rx="150" ry="85" fill="url(#glowR)"/>'
 
     fixed_world = "".join(bodies)
     fx_world = f"{''.join(SWOOSH)}{''.join(DUSTS)}{bolts}{tip_flicker}{bolts2}{flicker2}{''.join(SHOCK)}{sparks}{bursts}"
-    labels = (label(120, names["obi"], "#4BD5EE") + label(330, names["vader"], "#FF6B6B")
-              + label(590, names["yoda"], "#8FE08A") + label(770, names["emp"], "#FF5A5A"))
 
-    far = f"{starfield(rng, 90)}{PLANET_VAR}"
-    mid = (f'<ellipse cx="150" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="320" cy="262" rx="150" ry="85" fill="url(#glowR)"/>'
-           f'<ellipse cx="610" cy="262" rx="150" ry="85" fill="url(#glowL)"/><ellipse cx="770" cy="262" rx="150" ry="85" fill="url(#glowR)"/>'
-           f'{COLUNAS_VAR}<rect x="-40" y="{GROUND + 1}" width="{W + 80}" height="2" fill="url(#floorD)"/>'
-           f'<line x1="470" y1="70" x2="470" y2="{GROUND}" stroke="#2a3a6b" stroke-opacity="0.4" stroke-dasharray="3 7"/>'
-           f'{embers(random.Random(5), 18, 1.0)}')
-    main = f"{lights}{fixed_world}{fx_world}{labels}"
-    fore = (
-        '<rect x="-60" y="30" width="70" height="330" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
-        '<rect x="890" y="20" width="80" height="340" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
-        '<rect x="-60" y="300" width="1020" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
-        + embers(random.Random(9), 10, 2.0, blur=True))
+    # ---- cenario em camadas (parallax): fundo, meio, acao e primeiro plano
+    far = ""
+    for k in range(3):
+        far += f'<g transform="translate({k * 900} 0)">{starfield(random.Random(40 + k), 90)}</g>'
+    far += PLANET_VAR + '<g transform="translate(1180 20) scale(0.7)">' + PLANET_VAR + "</g>"
+    cr = random.Random(11)
+    colunas = COLUNAS_VAR
+    x = 900
+    while x < 2300:
+        y = cr.randint(36, 92)
+        w_ = cr.choice([20, 22, 26, 30, 34])
+        colunas += f'<rect x="{x}" y="{y}" width="{w_}" height="{GROUND - y}" fill="url(#colG)" opacity="0.92"/>'
+        x += cr.randint(70, 110)
+    for sx, cor in ((1020, "shaftB"), (1500, "shaftR"), (1950, "shaftB"), (2200, "shaftR")):
+        colunas += f'<polygon points="{sx},0 {sx + 60},0 {sx + 160},{GROUND} {sx - 70},{GROUND}" fill="url(#{cor})"/>'
+    colunas += f'<rect x="900" y="150" width="1500" height="140" fill="url(#fogG)"/>'
+    mid = (f'{colunas}<rect x="-40" y="{GROUND + 1}" width="{WORLD_W + 80}" height="2" fill="url(#floorD)"/>'
+           f'{embers(random.Random(5), 36, 1.0, width=2300)}')
+    piso = (f'<rect x="-200" y="{GROUND + 1}" width="{WORLD_W + 400}" height="700" fill="url(#pisoG)"/>'
+            + "".join(f'<line x1="-200" y1="{GROUND + dy}" x2="{WORLD_W + 200}" y2="{GROUND + dy}" stroke="#4bd5ee" stroke-opacity="{op}" stroke-width="1"/>'
+                      for dy, op in ((10, 0.22), (26, 0.16), (52, 0.11), (96, 0.07), (170, 0.045), (300, 0.025))))
+    main = f"{piso}{glows}{lights}{fixed_world}{fx_world}"
+    fore = ""
+    fr = random.Random(17)
+    xf = -100
+    while xf < 3900:
+        wf = fr.randint(60, 110)
+        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{wf}" height="340" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
+        xf += fr.randint(560, 760)
+    fore += f'<rect x="-60" y="300" width="4000" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
+    fore += embers(random.Random(9), 22, 2.0, blur=True, width=3900)
 
     climax = [
         f'<circle cx="450" cy="186" r="40" fill="none" stroke="#fff" stroke-width="5" opacity="0">'
@@ -770,9 +1018,11 @@ def build():
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{T["alt_duel"]}">
 <title>{T["alt_duel"]}</title>
 <defs>{DEFS_OLD}
+<linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
 <radialGradient id="hitL"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.6"/><stop offset="0.4" stop-color="#ff9a3a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
 <linearGradient id="flare" x1="0" x2="1"><stop offset="0" stop-color="#7fdcff" stop-opacity="0"/><stop offset="0.5" stop-color="#e8fbff" stop-opacity="1"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></linearGradient>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35"/></filter>
+<filter id="rimPurple" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.20 0 0 0 0  0 0.12 0 0 0  0 0 0.28 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#d6a0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
 </defs>
 <g clip-path="url(#cpD)">
 <rect width="{W}" height="{H}" fill="url(#bgD)"/>
@@ -780,7 +1030,7 @@ def build():
 {cam_layer(0.25, cam, far)}
 {cam_layer(0.6, cam, mid)}
 {cam_layer(1.0, cam, main)}
-{cam_layer(1.6, cam, fore)}
+{cam_layer(1.3, cam, fore)}
 </g>
 {streaks}
 {"".join(climax)}
