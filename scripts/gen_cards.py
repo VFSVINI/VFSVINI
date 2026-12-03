@@ -191,7 +191,6 @@ def pill(slug, label, value, color, aria):
 def badges(d):
     pill("linkedin", T["badge_contact"], "LINKEDIN", GREEN, T["alt_linkedin"])
     pill("followers", T["badge_followers"], str(d["followers"]), YELLOW, f"{d['followers']} {T['alt_followers'].lower()}")
-    pill("squadron", T["badge_squadron"], "CIN-UFPE", BLUE, T["alt_squadron"])
     pill("mission", T["badge_mission"], "MERIDIAN-WEALTH", RED, T["alt_mission"])
 
 

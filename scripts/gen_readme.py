@@ -24,7 +24,6 @@ def build():
 
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="{T["alt_linkedin"]}" src="{RAW}/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="{T["alt_followers"]}" src="{RAW}/badge-followers.svg"/></a>
-<a href="https://github.com/VFSVINI?tab=repositories"><img alt="{T["alt_squadron"]}" src="{RAW}/badge-squadron.svg"/></a>
 <a href="https://github.com/VFSVINI/meridian-wealth"><img alt="{T["alt_mission"]}" src="{RAW}/badge-mission.svg"/></a>
 
 <img src="assets/divider.svg" alt="" width="100%"/>

@@ -15,9 +15,9 @@ ICONS = Path(__file__).resolve().parent / "icons"
 BLUE, YELLOW, RED = "#4BD5EE", "#FFE81F", "#FF5A5A"
 # (titulo da faixa, cor, [(arquivo, nome exibido)])
 BANDS = [
-    (T["arsenal_bands"][0], BLUE, [("java", "Java"), ("springboot", "Spring Boot"), ("go", "Go"), ("python", "Python")]),
-    (T["arsenal_bands"][1], YELLOW, [("javascript", "JavaScript"), ("html5", "HTML5"), ("css3", "CSS3"),
-                          ("threedotjs", "Three.js"), ("apacheecharts", "ECharts"), ("leaflet", "Leaflet")]),
+    (T["arsenal_bands"][0], BLUE, [("java", "Java"), ("springboot", "Spring Boot"), ("csharp", "C#"), ("go", "Go"), ("python", "Python")]),
+    (T["arsenal_bands"][1], YELLOW, [("javascript", "JavaScript"), ("html5", "HTML5"), ("css3", "CSS3"), ("react", "React"),
+                          ("angular", "Angular"), ("threedotjs", "Three.js"), ("apacheecharts", "ECharts"), ("leaflet", "Leaflet")]),
     (T["arsenal_bands"][2], RED, [("postgresql", "PostgreSQL"), ("timescale", "TimescaleDB"), ("redis", "Redis"),
                            ("rabbitmq", "RabbitMQ"), ("docker", "Docker"), ("githubactions", "GitHub Actions"),
                            ("prometheus", "Prometheus")]),
@@ -81,9 +81,10 @@ def build():
         if b:
             rows.append(f'<line x1="24" y1="{y0 - 2}" x2="{W - 24}" y2="{y0 - 2}" stroke="#2a3a6b" stroke-opacity="0.6" stroke-dasharray="3 6"/>')
         avail = W - LABEL_W - 24
-        start = LABEL_W + 24 + SLOT / 2 + (avail - len(items) * SLOT) / 2
+        slot = min(SLOT, avail / len(items))
+        start = LABEL_W + 24 + slot / 2 + (avail - len(items) * slot) / 2
         for i, (slug, name) in enumerate(items):
-            rows.append(tile(start + i * SLOT, cy, slug, name, color, n))
+            rows.append(tile(start + i * slot, cy, slug, name, color, n))
             n += 1
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{T["alt_arsenal"]}">
 <title>{T["h_arsenal"]}</title>
