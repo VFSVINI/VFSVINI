@@ -31,6 +31,32 @@ def lados(side, xc, yy, ey):
     return py - side * 12, pe + side * 24
 
 
+def a_squash(frames):
+    """Escala (sx, sy) em torno dos pes: agachar e esticar."""
+    f = gd._norm(sorted(frames))
+    vals = ";".join(f"{_f(sx, 3)} {_f(sy, 3)}" for _, sx, sy in f)
+    return (f'<animateTransform attributeName="transform" type="scale" values="{vals}" keyTimes="{gd._kt(f)}" '
+            f'dur="{gd.DUR:g}s" repeatCount="indefinite"/>')
+
+
+class SFighter(Fighter):
+    """Lutador com agachamento (squash) alem de posicao, giro e inclinacao."""
+    squash = [(0, 1, 1)]
+
+    def render(self, body, glow="", rim="rimBlue", pool="#4bd5ee", name="", name_color="#fff"):
+        shadow = a_translate([(t, x - self.bx, 0) for t, x, y in self.pos])
+        tag = text_path(GOTHIC, name, 13, 3, 0, 34 if self.n > 0 else 52, name_color, "middle") if name else ""
+        return f"""<g transform="translate({self.bx} {GROUND})">
+<g>{shadow}{tag}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="{pool}" opacity="0.2" filter="url(#bl)"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
+<g>{a_translate(self.pos_off())}
+<g>{gd.a_rotate(self.flip, 0, self.cy)}
+<g>{a_squash(self.squash)}
+<g>{gd.a_facing(self.face_f, self.sc, self.n)}
+<g filter="url(#{rim})">{body}</g>
+{glow}
+</g></g></g></g></g>"""
+
+
 class Cena:
     def __init__(self):
         self.yp, self.ep = [], []          # (t, x, y)
@@ -38,6 +64,17 @@ class Cena:
         self.yfl, self.efl = [(0, 0)], [(0, 0)]
         self.ycum = self.ecum = 0
         self.beats = []                    # (t, xc, side, big, yy, ey)
+        self.style = {}                    # t -> (tipo de golpe, indice, ultimo)
+        self.locks = []                    # (t0, t1) de travas e rajadas, para a camera
+        self.sq = [(0, 1, 1)]              # agachamento do Yoda
+        self.sqe = [(0, 1, 1)]
+
+    def tilt(self, which, t0, tp, t1, ang):
+        """Inclina o corpo (positivo = para a direita) sem girar; volta ao angulo base em t1."""
+        if which == "y":
+            self.yfl += [(t0, self.ycum), (tp, self.ycum + ang), (t1, self.ycum)]
+        else:
+            self.efl += [(t0, self.ecum), (tp, self.ecum + ang), (t1, self.ecum)]
 
     def flip(self, which, t0, t1, delta):
         if which == "y":
@@ -74,6 +111,76 @@ def grupo(c, beats, side0):
         c.ep.append((t, ex, ey))
         c.beats.append((t, xc, side, big, yy, ey))
         prev = (t, yx, ex, yy, ey)
+        side_prev = side
+    return side_prev
+
+
+def seq(c, items, side0):
+    """Sequencia de golpes variados. kind: passo, estocada, salto, passa (salto sobre o oponente), rajada
+    (cinco choques seguidos), trava (sabres travados e empurrao da Forca) e esquiva (o golpe passa e nao acerta)."""
+    prev = None
+    side_prev = side0
+    for (t, xc, side, big, yy, ey, kind) in items:
+        g = 104 if kind == "esquiva" else G_X
+        yx = xc - side * g / 2 - side * 12
+        ex = xc + side * g / 2 + side * 24
+        troca = side != side_prev
+        if prev is not None:
+            pt, pyx, pex = prev
+            gap = t - pt
+            tm = pt + gap / 2
+            if kind == "passa" or troca:
+                c.yp.append((tm, (pyx + yx) / 2, -120))
+                c.ep.append((tm, (pex + ex) / 2, -70))
+                c.yf.append((tm, side))
+                c.ef.append((tm, -side))
+                d = 1 if yx > pyx else -1
+                c.tilt("y", pt + 0.15, tm, t - 0.1, 26 * d)
+                c.tilt("e", pt + 0.2, tm, t - 0.12, -16 * d)
+            elif kind == "salto":
+                c.yp.append((t - 0.5, (pyx + yx) / 2, -115))
+                c.ep.append((t - 0.5, (pex + ex) / 2, -35))
+                c.tilt("y", t - 0.55, t - 0.25, t, 24 * side)
+                c.tilt("e", t - 0.4, t - 0.2, t, -10 * side)
+            elif gap > 0.6:
+                c.yp.append((t - 0.45, pyx, 0))
+                c.ep.append((t - 0.45, pex, 0))
+                if kind == "estocada":
+                    c.tilt("y", t - 0.4, t - 0.12, t + 0.28, 22 * side)
+                    c.tilt("e", t - 0.3, t - 0.05, t + 0.3, -12 * side)
+        c.yp.append((t, yx, yy))
+        c.ep.append((t, ex, ey))
+        end = (t, yx, ex)
+        if kind == "esquiva":
+            c.esq = (t, side, yx, ex)
+            c.sq += [(t - 0.3, 1, 1), (t, 1.1, 0.72), (t + 0.4, 1.1, 0.72), (t + 0.7, 1, 1)]
+            c.tilt("y", t - 0.25, t, t + 0.65, -side * 26)
+            c.tilt("e", t - 0.3, t, t + 0.4, side * 8)
+        elif kind == "rajada":
+            for k in range(5):
+                tk = t + 0.22 * k
+                c.beats.append((tk, xc, side, 1.3 if k == 0 else (1.3 if k == 4 else 0.7), yy, ey))
+                c.style[round(tk, 3)] = ("raj", k, k == 4)
+            c.yp.append((t + 1.0, yx, yy)); c.ep.append((t + 1.0, ex, ey))
+            c.locks.append((t, t + 1.0))
+            end = (t + 1.0, yx, ex)
+        elif kind == "trava":
+            c.beats.append((t, xc, side, 1.4, yy, ey))
+            c.style[round(t, 3)] = ("normal", 0, False)
+            for k in range(1, 5):
+                tk = t + 0.3 * k
+                c.beats.append((tk, xc, side, 0.6, yy, ey))
+                c.style[round(tk, 3)] = ("trv", k, k == 4)
+            c.yp.append((t + 1.3, yx, yy)); c.ep.append((t + 1.3, ex, ey))
+            ya, ea = yx - side * 90, ex + side * 90
+            c.yp.append((t + 1.85, ya, 0)); c.ep.append((t + 1.85, ea, 0))
+            c.locks.append((t, t + 1.3))
+            c.apart = getattr(c, "apart", []) + [(t + 1.3, xc, side)]
+            end = (t + 1.85, ya, ea)
+        else:
+            c.beats.append((t, xc, side, big, yy, ey))
+            c.style[round(t, 3)] = (kind, 0, False)
+        prev = end
         side_prev = side
     return side_prev
 
@@ -176,11 +283,12 @@ def build():
         c.yp.append((t, xw, -5 if int(t * 10) % 2 else 0))
     c.yp.append((6.0, y1 - 20, 0))
     c.ep += [(0, 1000, 0), (4.8, 1000, 0), (5.8, 1000, -6), (6.1, e1 + 40, 0)]
-    # ato 1: troca de golpes
-    B1 = [(6.6, 780, 1, 1.0, 0, 0), (7.7, 800, 1, 1.0, 0, 0), (8.8, 860, -1, 1.2, -80, -30), (10.0, 830, -1, 1.0, 0, 0),
-          (11.1, 780, 1, 1.3, -70, -20), (12.2, 820, 1, 1.0, 0, 0), (13.2, 880, -1, 1.5, -100, -60),
-          (14.4, 900, -1, 1.0, 0, 0), (15.4, 860, 1, 1.5, -90, -50)]
-    side = grupo(c, B1, 1)
+    # ato 1: troca de golpes variados (nenhum giro no ar)
+    B1 = [(6.6, 780, 1, 1.0, 0, 0, "passo"), (7.6, 800, 1, 1.3, 0, 0, "rajada"),
+          (9.4, 840, -1, 1.3, -80, -30, "passa"), (10.4, 800, -1, 1.2, 0, 0, "estocada"),
+          (11.4, 840, -1, 1.4, 0, 0, "trava"), (14.0, 860, -1, 1.5, -85, -25, "salto"),
+          (15.4, 860, 1, 1.5, -90, -50, "passa")]
+    side = seq(c, B1, 1)
     assert side == 1
     # ato 2: Raio da Forca (17.0 a 20.6) absorvido pelo sabre e devolvido
     c.yp += [(15.9, 740, 0), (16.6, 700, 0), (21.0, 700, 0), (21.8, 700, 0)]
@@ -197,20 +305,20 @@ def build():
     c.ep += [(33.2, 1130, 0), (33.5, 1165, -22), (33.9, 1165, 0), (34.6, 1060, 0)]
     c.flip("y", 31.2, 32.0, 360)
     # ato 5: segunda troca de golpes
-    B2 = [(35.0, 900, 1, 1.0, -50, -20), (36.0, 940, 1, 1.0, 0, 0), (37.2, 880, -1, 1.3, -90, -40),
-          (38.4, 840, -1, 1.0, 0, 0), (39.4, 900, 1, 1.5, -80, -30), (40.6, 960, 1, 1.0, 0, 0),
-          (41.8, 900, -1, 1.3, -100, -50), (43.0, 860, -1, 1.0, 0, 0), (44.2, 820, 1, 1.5, -90, -40),
-          (45.4, 860, 1, 1.0, 0, 0), (46.6, 900, -1, 1.5, -110, -70)]
-    # o grupo parte do lado +1 (posicao do fim do ato 4)
-    side = grupo(c, B2, 1)
+    B2 = [(35.2, 900, 1, 1.0, -50, -20, "salto"), (36.3, 940, 1, 1.0, 0, 0, "estocada"),
+          (37.4, 940, 1, 1.3, 0, 0, "rajada"), (39.3, 900, -1, 1.3, -90, -40, "passa"),
+          (40.5, 900, -1, 1.0, 0, 0, "esquiva"), (41.6, 880, -1, 1.3, 0, 0, "estocada"),
+          (42.8, 860, -1, 1.4, 0, 0, "trava"), (45.2, 860, 1, 1.5, -90, -40, "passa"),
+          (46.4, 900, -1, 1.5, -110, -70, "passa")]
+    side = seq(c, B2, 1)
     assert side == -1
     # ato 6: ultimo choque (49.6) e a queda
     c.yp += [(47.0, 850, -110), (47.6, 720, 0), (48.4, 700, 0), (49.0, 740, -60)]
     c.ep += [(47.0, 880, -50), (47.5, 900, 0), (48.4, 1050, 0), (49.0, 990, -40)]
     c.yf.append((47.0, 1))
     c.ef.append((47.0, -1))
-    c.flip("y", 46.8, 47.5, -360)
-    c.flip("e", 46.9, 47.6, 360)
+    c.tilt("y", 46.7, 47.0, 47.5, -26)
+    c.tilt("e", 46.8, 47.1, 47.6, 16)
     grupo(c, [(49.6, 850, 1, 2.4, -100, -60)], 1)
     c.yp += [(50.4, 560, -150), (51.2, 470, 0), (52.4, 520, 0), (58.0, 520, 0), (59.2, 250, 0)]
     c.ep += [(50.5, 1140, -110), (51.4, 1230, 0), (52.6, 1190, 0), (58.0, 1190, 0), (59.2, 1000, 0)]
@@ -231,21 +339,42 @@ def build():
         return [out[k] for k in sorted(out)]
     c.yp, c.ep = dedup(c.yp), dedup(c.ep)
 
-    yoda = Fighter("Yoda", 250, 1.0, +1, (12, -46), (40, 98), -45, "#4cff4c", pos=c.yp, face=c.yf, flip=c.yfl)
-    emp = Fighter("Imperador", 1000, 1.0, -1, (-24, -130), (44, 114), -85, "#ff4a4a", pos=c.ep, face=c.ef, flip=c.efl,
+    yoda = SFighter("Yoda", 250, 1.0, +1, (12, -46), (40, 98), -45, "#4cff4c", pos=c.yp, face=c.yf, flip=c.yfl)
+    emp = SFighter("Imperador", 1000, 1.0, -1, (-24, -130), (44, 114), -85, "#ff4a4a", pos=c.ep, face=c.ef, flip=c.efl,
                   pivot2=(-16, -124))
+    yoda.squash = c.sq + [(60, 1, 1)]
 
     # ------------------------------------------------ bracos
     yoda.specs += [(0, -25), (5.4, -25), (6.0, -60)]
     emp.specs += [(0, 35), (5.8, 35)]
-    ultimo = 0.0
     for (t, xc, side_, big, yy, ey) in c.beats:
-        prep = t - 0.34
-        rest = t + 0.32
-        yoda.specs += [(prep, -80), (rest, -25)]
-        emp.specs += [(prep, 10), (rest, 35)]
+        tipo, k, ult = c.style.get(round(t, 3), ("normal", 0, False))
+        if tipo in ("normal", "passa", "passo"):
+            yoda.specs += [(t - 0.34, -80), (t + 0.32, -25)]
+            emp.specs += [(t - 0.34, 10), (t + 0.32, 35)]
+        elif tipo == "estocada":
+            yoda.specs += [(t - 0.32, -5), (t + 0.32, -25)]
+            emp.specs += [(t - 0.34, 10), (t + 0.32, 35)]
+        elif tipo == "salto":
+            yoda.specs += [(t - 0.5, -105), (t + 0.32, -25)]
+            emp.specs += [(t - 0.4, 10), (t + 0.32, 35)]
+        elif tipo == "raj":
+            yoda.specs.append((t - 0.1, -85 if k % 2 == 0 else -10))
+            emp.specs.append((t - 0.1, 10 if k % 2 == 0 else 55))
+            if ult:
+                yoda.specs.append((t + 0.28, -25)); emp.specs.append((t + 0.28, 35))
+        elif tipo == "trv" and ult:
+            yoda.specs.append((t + 0.3, -25)); emp.specs.append((t + 0.3, 35))
     for (t, xc, side_, big, yy, ey) in c.beats:
         clash(t, yoda, emp, big)
+
+    # esquiva: o Imperador varre o sabre na altura da cabeca e o Yoda se abaixa
+    if hasattr(c, "esq"):
+        te, sd, yxe, exe = c.esq
+        alvo = (yoda.x(te) - sd * 4, GROUND - 98)
+        emp.specs += [(te - 0.32, 10), (te, ("C", alvo)), (te + 0.28, 60), (te + 0.6, 35)]
+        yoda.specs += [(te - 0.3, -25), (te, -60), (te + 0.5, -25)]
+        c.esq_swoosh = te
 
     # Raio da Forca (17.0 a 20.6)
     t_l = 17.8
@@ -354,12 +483,29 @@ def build():
 
     # ------------------------------------------------ efeitos por choque
     for t, xc, side_, big, yy, ey in c.beats:
-        gd.SWOOSH.append(swoosh(yoda, t, t - 0.4))
-        gd.SWOOSH.append(swoosh(emp, t, t - 0.4))
-        if yy == 0:
-            gd.add_dust(yoda.x(t), t + 0.04)
-        if ey == 0:
-            gd.add_dust(emp.x(t), t + 0.04)
+        tipo, k, ult = c.style.get(round(t, 3), ("normal", 0, False))
+        if tipo == "trv":
+            continue
+        gap = 0.12 if tipo == "raj" else 0.4
+        if tipo != "raj" or k % 2 == 0:
+            gd.SWOOSH.append(swoosh(yoda, t, t - gap))
+        if tipo != "raj" or k % 2 == 1:
+            gd.SWOOSH.append(swoosh(emp, t, t - gap))
+        if tipo != "raj" or k == 0:
+            if yy == 0:
+                gd.add_dust(yoda.x(t), t + 0.04)
+            if ey == 0:
+                gd.add_dust(emp.x(t), t + 0.04)
+    if hasattr(c, "esq_swoosh"):
+        gd.SWOOSH.append(swoosh(emp, c.esq_swoosh, c.esq_swoosh - 0.3))
+    # empurrao da Forca que separa os sabres travados
+    for tp, xc_, sd in getattr(c, "apart", []):
+        mid = (xc_, GROUND - 100)
+        gd.SHOCK.append(shock(mid, tp, "#ffffff", 170))
+        gd.SHOCK.append(shock(mid, tp + 0.12, "#bfe8ff", 120))
+        gd.IMPACTS.append((tp, mid, 1.5))
+        gd.add_dust(yoda.x(tp + 0.55), tp + 0.55)
+        gd.add_dust(emp.x(tp + 0.55), tp + 0.55)
     for x, t in [(470, 51.2), (1230, 51.4), (730, 32.1), (650, 30.3), (1090, 21.6), (700, 16.6), (1165, 33.9)]:
         gd.add_dust(x, t)
 
@@ -408,6 +554,9 @@ def build():
             fx, sep = meio(t)
             quadros.append((t, min(1.5, max(0.85, 760 / (sep + 340))), fx))
             t += 0.9
+    for l0, l1 in c.locks:
+        cl = next(cc for tt, cc, _ in gd.IMPACTS if abs(tt - l0) < 1e-6)
+        quadros.append((l1 + 0.1, 2.0, cl))
     for e in ev:
         quadros += [(a, S, f) for a, S, f in e[2]]
     quadros += [(56.0, 0.9, (850, 190)), (58.2, 0.8, (620, 185)), (60.0, 0.8, (620, 185))]
