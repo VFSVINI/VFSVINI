@@ -4,11 +4,10 @@
 
 <br/>
 
-<img src="assets/tagline.svg" alt="Backend e Full Stack em Recife. Estudante de Sistemas de Informação no CIn-UFPE que constrói sistemas escaláveis e plataformas de FinTech com Clean Architecture, onde criatividade e boa engenharia andam juntas." width="100%"/>
+<img src="assets/tagline.svg" alt="Desenvolvedor Backend e Full Stack em Recife. Constrói plataformas financeiras e sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados." width="100%"/>
 
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="LinkedIn de Vinícius França" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="Seguidores" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-followers.svg"/></a>
-<a href="https://github.com/VFSVINI?tab=repositories"><img alt="Esquadrão: CIn-UFPE" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-squadron.svg"/></a>
 <a href="https://github.com/VFSVINI/meridian-wealth"><img alt="Missão atual: meridian-wealth" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-mission.svg"/></a>
 
 <img src="assets/divider.svg" alt="" width="100%"/>
@@ -18,7 +17,7 @@
 <h2 align="center"><img src="assets/h-transmission.svg" alt="Transmissão Recebida" width="100%"/></h2>
 
 <p align="center">
-  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, Sistemas de Informação no CIn-UFPE, dev Backend e Full Stack, Recife, Brasil" width="100%"/>
+  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, desenvolvedor Backend e Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture, eventos e FinTech" width="100%"/>
 </p>
 
 <div align="center">
