@@ -16,7 +16,7 @@
 <h2 align="center"><img src="assets/h-transmission.svg" alt="Transmissão Recebida" width="100%"/></h2>
 
 <p align="center">
-  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, desenvolvedor Backend e Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture, eventos e FinTech" width="100%"/>
+  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, desenvolvedor Backend e Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture e eventos" width="100%"/>
 </p>
 
 <div align="center">
