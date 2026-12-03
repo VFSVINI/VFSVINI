@@ -969,7 +969,228 @@ def clone_fighter(src, name, color, dt, dx):
     return f
 
 
-def camera_arena(impacts):
+
+# ====================================================================== guerra no ceu: naves, tiros, explosoes e cortes
+CORTES = [(2.0, 4.2), (7.0, 9.2), (12.0, 14.2), (17.0, 19.2)]   # (inicio, fim) dos cortes para o espaco
+
+
+def _p(v):
+    return f"{v:.0f}"
+
+
+def nave_destroyer(L):
+    h = L * 0.17
+    janelas = "".join(f'<rect x="{_p(-L * 0.40 + i * L * 0.07)}" y="{_p(-h * 0.08 + (i % 3) * 3)}" width="3" height="2" fill="#ffd88a" opacity="0.8"/>' for i in range(10))
+    motores = "".join(f'<circle cx="{_p(-L / 2)}" cy="{_p(dy * h)}" r="{_p(h * 0.17)}" fill="url(#motor)"/>' for dy in (-0.22, 0.0, 0.22))
+    return (f'<path d="M{_p(-L / 2)} {_p(-h * 0.5)}L{_p(L / 2)} 0L{_p(-L / 2)} {_p(h * 0.5)}Z" fill="#303a49" stroke="#9fc0ff" stroke-opacity="0.55" stroke-width="1.4"/>'
+            f'<path d="M{_p(-L / 2)} {_p(-h * 0.18)}L{_p(L * 0.46)} 0L{_p(-L / 2)} {_p(h * 0.18)}Z" fill="#3b4759"/>'
+            f'<rect x="{_p(-L * 0.33)}" y="{_p(-h * 0.88)}" width="{_p(L * 0.13)}" height="{_p(h * 0.50)}" rx="3" fill="#343f50" stroke="#9fc0ff" stroke-opacity="0.45"/>'
+            f'<rect x="{_p(-L * 0.315)}" y="{_p(-h * 1.08)}" width="{_p(L * 0.05)}" height="{_p(h * 0.22)}" fill="#3c485a"/>{janelas}{motores}')
+
+
+def nave_tie(sc=1.0):
+    hexa = "M0 -22L13 -11L13 11L0 22L-13 11L-13 -11Z"
+    painel = f'<path d="{hexa}" fill="#232b38" stroke="#9fc0ff" stroke-opacity="0.55"/><path d="M0 -21L0 21M-11 -9L11 -9M-11 9L11 9" stroke="#3b475a" stroke-width="1"/>'
+    return (f'<g transform="scale({sc})"><g transform="translate(-21 0)">{painel}</g><g transform="translate(21 0)">{painel}</g>'
+            '<rect x="-21" y="-2" width="42" height="4" fill="#2c3543"/><circle r="9" fill="#2b3442" stroke="#9fc0ff" stroke-opacity="0.5"/><circle cx="3" r="4" fill="#0b0f16"/></g>')
+
+
+def nave_xwing(sc=1.0):
+    motor = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff7a4a" filter="url(#bl)"/>' for x, y, r in ((-30, -26, 3.2), (-30, 26, 3.2), (-36, -17, 2.6), (-36, 17, 2.6)))
+    return (f'<g transform="scale({sc})"><path d="M-36 -3.5L22 -4.5L46 0L22 4.5L-36 3.5Z" fill="#b4bdca" stroke="#fff" stroke-opacity="0.55"/>'
+            '<path d="M-22 -3L-34 -27L-27 -28L-6 -4Z M-22 3L-34 27L-27 28L-6 4Z" fill="#9aa4b3" stroke="#e8eef8" stroke-opacity="0.4"/>'
+            '<path d="M-26 -2L-40 -17L-35 -19L-14 -3Z M-26 2L-40 17L-35 19L-14 3Z" fill="#8c96a6"/>'
+            f'{motor}<path d="M-6 -2L6 -2L8 0L6 2L-6 2Z" fill="#c9515a"/></g>')
+
+
+def nave_falcao(sc=1.0):
+    return (f'<g transform="scale({sc})"><path d="M20 -16L66 -11L66 -5L32 -3Z M20 16L66 11L66 5L32 3Z" fill="#7b8696" stroke="#e8eef8" stroke-opacity="0.45"/>'
+            '<circle r="40" fill="#8a95a5" stroke="#e8eef8" stroke-opacity="0.55" stroke-width="1.4"/><circle r="30" fill="#738092"/><circle r="12" fill="#5d6a7b" stroke="#b9c5d6" stroke-opacity="0.5"/>'
+            '<path d="M0 -40L0 40M-40 0L40 0M-28 -28L28 28M-28 28L28 -28" stroke="#5a6676" stroke-width="1" opacity="0.6"/>'
+            '<rect x="12" y="30" width="46" height="9" rx="4" fill="#8a95a5" stroke="#e8eef8" stroke-opacity="0.45"/><circle cx="56" cy="34.5" r="3.4" fill="#2a3340"/>'
+            '<rect x="-46" y="-14" width="8" height="28" fill="#5d6a7b"/><ellipse cx="-47" cy="0" rx="7" ry="15" fill="url(#motor)"/></g>')
+
+
+def nave_corveta(L=200):
+    return (f'<path d="M{_p(-L / 2)} -13L{_p(L * 0.2)} -15L{_p(L * 0.2)} -24L{_p(L / 2)} -24L{_p(L / 2)} 24L{_p(L * 0.2)} 24L{_p(L * 0.2)} 15L{_p(-L / 2)} 13Z" fill="#c9d0db" stroke="#fff" stroke-opacity="0.55"/>'
+            f'<rect x="{_p(-L * 0.4)}" y="-3" width="{_p(L * 0.5)}" height="6" fill="#9aa4b3"/>'
+            f'<ellipse cx="{_p(-L / 2)}" cy="-7" rx="6" ry="6" fill="url(#motor)"/><ellipse cx="{_p(-L / 2)}" cy="7" rx="6" ry="6" fill="url(#motor)"/>')
+
+
+def _nave(local, pos, rot=None, op=None, flip=False):
+    inner = f'<g transform="scale({-1 if flip else 1} 1)">{local}</g>'
+    if rot:
+        inner = f'<g>{a_rotate(rot, 0, 0)}{inner}</g>'
+    g = f'<g>{a_translate(pos)}{inner}</g>'
+    return f'<g opacity="0">{a_opacity(op)}{g}</g>' if op else g
+
+
+def laser_nave(t0, p0, p1, cor, dur=0.4, comp=38, esp=4.4):
+    ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+    return (f'<g opacity="0">{a_opacity([(t0 - 0.005, 0), (t0, 1), (t0 + dur, 1), (t0 + dur + 0.01, 0)])}<g>{a_translate([(t0, p0[0], p0[1]), (t0 + dur, p1[0], p1[1])])}'
+            f'<g transform="rotate({ang:.1f})"><rect x="{-comp / 2}" y="{-esp * 1.4}" width="{comp}" height="{esp * 2.8}" rx="{esp * 1.4}" fill="{cor}" opacity="0.5" filter="url(#bl)"/>'
+            f'<rect x="{-comp / 2 + 3}" y="{-esp / 3:.1f}" width="{comp - 6}" height="{esp * 0.66:.1f}" rx="{esp / 3:.1f}" fill="#fff"/></g></g></g>')
+
+
+def explosao(c, t0, r=40, dur=0.9):
+    rng = random.Random(int(t0 * 100) + int(c[0]))
+    deb = ""
+    for _ in range(7):
+        a = rng.uniform(0, 2 * math.pi)
+        v = rng.uniform(40, 100) * r / 40
+        deb += (f'<g opacity="0">{a_opacity([(t0, 0), (t0 + 0.03, 1), (t0 + dur, 0)])}<g>{a_translate([(t0, 0, 0), (t0 + dur, v * math.cos(a), v * math.sin(a))])}'
+                f'<rect x="-6" y="-1.2" width="12" height="2.4" rx="1.2" fill="#ffb347" transform="rotate({math.degrees(a):.0f})"/></g></g>')
+    return (f'<g transform="translate({c[0]:.0f} {c[1]:.0f})"><g opacity="0">{a_opacity([(t0 - 0.02, 0), (t0, 1), (t0 + dur, 0)])}<g>{a_scale([(t0 - 0.02, 0.1), (t0 + dur, 1.7)])}<circle r="{r}" fill="url(#fogo)"/></g></g>'
+            f'<g opacity="0">{a_opacity([(t0, 0), (t0 + 0.04, 0.9), (t0 + dur * 0.9, 0)])}<g>{a_scale([(t0, 0.2), (t0 + dur * 0.9, 2.6)])}<circle r="{r * 0.7:.0f}" fill="none" stroke="#ffd9a0" stroke-width="3"/></g></g>{deb}</g>')
+
+
+def _estrelas(rng, n, t0, t1, deriva):
+    pts = "".join(f'<circle cx="{rng.uniform(0, 900 + abs(deriva)):.0f}" cy="{rng.uniform(22, 350):.0f}" r="{rng.uniform(0.5, 1.7):.2f}" fill="#fff" opacity="{rng.uniform(0.4, 0.95):.2f}"/>' for _ in range(n))
+    return f'<g>{a_translate([(t0, 0, 0), (t1, deriva, 0)])}{pts}</g>'
+
+
+def _planeta(cx, cy, r):
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#planetaG)"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#6aa8ff" stroke-opacity="0.45" stroke-width="2"/>'
+
+
+def _em(frames, t):
+    return interp(frames, t)
+
+
+def cena_ataque(t0, t1):
+    """Tres X-Wings atacam em linha a um Star Destroyer, que responde com turbolasers."""
+    rng = random.Random(3)
+    d = t1 - t0
+    out = [_estrelas(rng, 70, t0, t1, -70), _planeta(130, 440, 210)]
+    out.append(_nave(nave_destroyer(640), [(t0, 290, 124), (t1, 380, 134)]))
+    for k, (ox, oy, sc) in enumerate(((0, 0, 0.95), (-52, 26, 0.8), (-52, -22, 0.8))):
+        pos = [(t0, -130 + ox, 262 + oy), (t1, 1040 + ox, 218 + oy)]
+        out.append(_nave(nave_xwing(sc), pos))
+        for j in range(4):
+            tl = t0 + 0.35 + 0.5 * j + 0.09 * k
+            x, y = _em(pos, tl)
+            out.append(laser_nave(tl, (x + 34, y - 3), (x + 160 + 24 * j, 156 + 4 * k), "#58ff7a", 0.35))
+    for j in range(6):
+        tl = t0 + 0.4 + 0.38 * j
+        x, y = _em([(t0, -130, 262), (t1, 1040, 218)], tl + 0.35)
+        out.append(laser_nave(tl, (330 + 70 * j % 220, 160), (x, y), "#ff3b3b", 0.35, 44, 5))
+    for tt, x in ((0.9, 430), (1.5, 360), (2.0, 520)):
+        out.append(explosao((x, 152), t0 + tt, 26))
+    return "".join(out)
+
+
+def cena_falcao(t0, t1):
+    """A Millennium Falcon, vista de cima, e perseguida por TIEs e derruba dois deles."""
+    rng = random.Random(5)
+    out = [_estrelas(rng, 60, t0, t1, -240)]
+    for i in range(9):
+        y, x0, r = rng.uniform(40, 330), rng.uniform(300, 1100), rng.uniform(8, 26)
+        pts = " ".join(f"{r * math.cos(a) * rng.uniform(0.7, 1.1):.0f},{r * math.sin(a) * rng.uniform(0.7, 1.1):.0f}" for a in [k * math.pi / 3.5 for k in range(7)])
+        out.append(f'<g>{a_translate([(t0, x0, y), (t1, x0 - 620, y + 10)])}<polygon points="{pts}" fill="#2a303c" stroke="#7f95b8" stroke-opacity="0.45"/></g>')
+    falcao = [(t0, 270, 200), (t0 + 0.8, 340, 176), (t0 + 1.6, 410, 214), (t1, 480, 188)]
+    out.append(_nave(nave_falcao(1.35), falcao, rot=[(t0, 0), (t0 + 0.8, -9), (t0 + 1.6, 8), (t1, -3)]))
+    ties = [((t0, 10, 188), (t1, 215, 190), 1.2), ((t0, -60, 236), (t1, 150, 242), 1.85), ((t0, -10, 142), (t1, 175, 158), None)]
+    for k, (a, b, morre) in enumerate(ties):
+        pos = [a, b]
+        op = [(t0 - 0.01, 1), (morre, 1), (morre + 0.02, 0)] if morre is not None and False else None
+        if morre is not None:
+            op = [(0, 1), (t0 + morre - 0.01, 1), (t0 + morre, 0), (24, 0)]
+        out.append(_nave(nave_tie(1.0 - 0.1 * k), pos, op=op))
+        for j in range(4):
+            tl = t0 + 0.3 + 0.55 * j + 0.13 * k
+            if morre is not None and tl > t0 + morre - 0.3:
+                break
+            x, y = _em(pos, tl)
+            fx, fy = _em(falcao, tl + 0.4)
+            out.append(laser_nave(tl, (x + 26, y), (fx + 60 + 10 * j, fy - 18 + 36 * (j % 2) + 4), "#ff3b3b", 0.4, 30, 3.6))
+        if morre is not None:
+            x, y = _em(pos, t0 + morre)
+            fx, fy = _em(falcao, t0 + morre - 0.3)
+            out.append(laser_nave(t0 + morre - 0.38, (fx - 20, fy), (x, y), "#9fe8ff", 0.36, 44, 4))
+            out.append(explosao((x, y), t0 + morre, 34))
+    return "".join(out)
+
+
+def cena_corveta(t0, t1):
+    """Um Star Destroyer persegue uma corveta rebelde, que e atingida e explode."""
+    rng = random.Random(7)
+    out = [_estrelas(rng, 60, t0, t1, -80), _planeta(760, 470, 190)]
+    dest = [(t0, 760, 238), (t1, 680, 246)]
+    out.append(_nave(nave_destroyer(820), dest, flip=True))
+    corv = [(t0, 340, 190), (t1, 205, 184)]
+    op = [(0, 1), (t0 + 1.8, 1), (t0 + 1.82, 0), (24, 0)]
+    out.append(_nave(nave_corveta(190), corv, rot=[(t0, 0), (t1, -4)], op=op, flip=True))
+    for j in range(7):
+        tl = t0 + 0.2 + 0.32 * j
+        if tl > t0 + 1.6:
+            break
+        x, y = _em(corv, tl + 0.4)
+        out.append(laser_nave(tl, (_em(dest, tl)[0] - 395, 244 - 8 * (j % 3)), (x + 20, y + 6 * (j % 2)), "#ff3b3b", 0.4, 46, 5.2))
+        if j % 2 == 0:
+            out.append(explosao((x + 24, y + 2), tl + 0.4, 18, 0.6))
+    for j in range(3):
+        tl = t0 + 0.5 + 0.55 * j
+        out.append(laser_nave(tl, (_em(corv, tl)[0] + 100, 188), (_em(dest, tl + 0.4)[0] - 300, 226), "#58ff7a", 0.4, 30, 3.6))
+    x, y = _em(corv, t0 + 1.8)
+    out.append(explosao((x, y), t0 + 1.8, 62, 1.1))
+    out.append(explosao((x - 40, y + 8), t0 + 1.95, 40, 0.9))
+    return "".join(out)
+
+
+def cena_combate(t0, t1):
+    """Dogfight: X-Wings e TIEs se cruzam em alta velocidade, com tiros e explosoes."""
+    rng = random.Random(9)
+    d = t1 - t0
+    out = [_estrelas(rng, 80, t0, t1, -300), _planeta(780, 450, 200)]
+    mortos = []
+    for k in range(4):
+        y = 70 + 62 * k + rng.uniform(-12, 12)
+        a = (t0 - 0.2 * k, -120 - 70 * k, y + 20)
+        b = (t1, 1060, y - 26)
+        out.append(_nave(nave_xwing(0.85), [a, b]))
+        for j in range(3):
+            tl = t0 + 0.25 + 0.7 * j + 0.17 * k
+            x0, y0 = _em([a, b], tl)
+            out.append(laser_nave(tl, (x0 + 36, y0), (x0 + 330, y0 - 16 + 30 * (j % 2)), "#58ff7a", 0.45, 42, 4.4))
+    for k in range(7):
+        y = 60 + 44 * k + rng.uniform(-10, 10)
+        morre = [0.7, 1.2, 1.55, 2.0, None, None, None][k]
+        a = (t0 - 0.12 * k, 1060 + 60 * k, y - 16)
+        b = (t1, -140, y + 18)
+        op = [(0, 1), (t0 + morre - 0.01, 1), (t0 + morre, 0), (24, 0)] if morre is not None else None
+        out.append(_nave(nave_tie(0.85), [a, b], op=op, flip=True))
+        for j in range(2):
+            tl = t0 + 0.2 + 0.8 * j + 0.15 * k
+            if morre is not None and tl > t0 + morre - 0.2:
+                continue
+            x0, y0 = _em([a, b], tl)
+            out.append(laser_nave(tl, (x0 - 26, y0), (x0 - 320, y0 + 10 - 24 * (j % 2)), "#ff3b3b", 0.45, 36, 4))
+        if morre is not None:
+            x0, y0 = _em([a, b], t0 + morre)
+            out.append(explosao((x0, y0), t0 + morre, 30))
+    return "".join(out)
+
+
+def corte_espacial(t0, t1, conteudo):
+    """Corte de camera para o espaco: tela cheia, com fusao rapida na entrada e na saida."""
+    return (f'<g opacity="0">{a_opacity([(t0 - 0.09, 0), (t0, 1), (t1, 1), (t1 + 0.09, 0)])}<rect width="{W}" height="{H}" fill="url(#espacoG)"/>{conteudo}</g>')
+
+
+def ambiente_ceu():
+    """Naves miudas atravessando o fundo da arena (aparecem nos planos gerais)."""
+    rng = random.Random(23)
+    out = ""
+    for k in range(7):
+        y = rng.uniform(26, 150)
+        x0 = rng.uniform(-80, 300)
+        tipo = nave_tie(0.22) if k % 2 == 0 else nave_xwing(0.22)
+        pos = [(0, x0, y), (24, x0 + rng.uniform(900, 1300), y + rng.uniform(-30, 30))]
+        out += _nave(tipo, pos, op=[(0, 0), (2, 1), (22, 1), (24, 0)])
+    out += _nave(nave_destroyer(300), [(0, -200, 70), (24, 1500, 90)], op=[(0, 0), (1, 0.85), (23, 0.85), (24, 0)])
+    return out
+
+
+def camera_arena(impacts, blocos=()):
     """Roteiro da camera para varios duelos simultaneos. impacts = [(t, ponto, forca, duelo)].
 
     Abre em plano geral, corta de um duelo para outro (o menos mostrado primeiro), aproxima antes de cada choque,
@@ -982,7 +1203,8 @@ def camera_arena(impacts):
     raw = [(0.0, 0.38, wide), (2.1, 0.38, wide)]
     shots, vistos, ultimo, t_cur = [], {d: 0 for d in centro}, None, 3.0
     while t_cur < 21.0:
-        cand = [i for i in impacts if t_cur + 0.65 <= i[0] <= min(t_cur + 2.3, 21.9) and i[2] >= 1.0 and i[3] != ultimo]
+        cand = [i for i in impacts if t_cur + 0.65 <= i[0] <= min(t_cur + 2.3, 21.9) and i[2] >= 1.0 and i[3] != ultimo
+                and not any(b0 - 0.6 < i[0] < b1 + 0.1 for b0, b1 in blocos)]
         if not cand:
             t_cur += 0.4
             continue
@@ -1129,7 +1351,7 @@ def build():
             tagged.append(ev)
     sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
     bursts = "".join(burst(c, t, big, random.Random(int(t * 100))) for t, c, big in IMPACTS)
-    cam, shots = camera_arena(tagged)
+    cam, shots = camera_arena(tagged, CORTES)
     big_hits = [(t, big) for t, big in shots if big >= 1.0]
     flashes = [(t, 0.04 + 0.025 * big) for t, big in shots if big >= 1.3]
 
@@ -1153,6 +1375,7 @@ def build():
     for k in range(3):
         far += f'<g transform="translate({k * 900} 0)">{starfield(random.Random(40 + k), 90)}</g>'
     far += PLANET_VAR + '<g transform="translate(1180 20) scale(0.7)">' + PLANET_VAR + "</g>"
+    far += ambiente_ceu()
     cr = random.Random(11)
     colunas = COLUNAS_VAR
     x = 900
@@ -1180,6 +1403,7 @@ def build():
     fore += f'<rect x="-60" y="300" width="4000" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
     fore += embers(random.Random(9), 22, 2.0, blur=True, width=3900)
 
+    cortes_svg = "".join(corte_espacial(a, b, f(a, b)) for (a, b), f in zip(CORTES, (cena_ataque, cena_falcao, cena_corveta, cena_combate)))
     climax = [
         f'<circle cx="450" cy="186" r="40" fill="none" stroke="#fff" stroke-width="5" opacity="0">'
         f'{a24([(23.0, 0), (23.05, 0.95), (23.7, 0)])}<animate attributeName="r" values="40;40;760" keyTimes="0;{_f(23.05 / DUR_CAM, 4)};{_f(23.7 / DUR_CAM, 4)}" dur="{DUR_CAM:g}s" repeatCount="indefinite"/></circle>',
@@ -1189,6 +1413,10 @@ def build():
 <title>{T["alt_duel"]}</title>
 <defs>{DEFS_OLD}
 <linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
+<linearGradient id="espacoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040a"/><stop offset="1" stop-color="#0a1530"/></linearGradient>
+<radialGradient id="planetaG" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#2a5fb0"/><stop offset="0.6" stop-color="#0f2a5e"/><stop offset="1" stop-color="#060d22"/></radialGradient>
+<radialGradient id="fogo"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.3" stop-color="#ffd36b"/><stop offset="0.65" stop-color="#ff7a2a" stop-opacity="0.8"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="motor"><stop offset="0" stop-color="#e6f6ff"/><stop offset="0.4" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2a6cff" stop-opacity="0"/></radialGradient>
 <radialGradient id="hitL"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.6"/><stop offset="0.4" stop-color="#ff9a3a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
 <linearGradient id="flare" x1="0" x2="1"><stop offset="0" stop-color="#7fdcff" stop-opacity="0"/><stop offset="0.5" stop-color="#e8fbff" stop-opacity="1"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></linearGradient>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35"/></filter>
@@ -1203,6 +1431,7 @@ def build():
 {cam_layer(1.0, cam, main)}
 {cam_layer(1.3, cam, fore)}
 </g>
+{cortes_svg}
 {streaks}
 {"".join(climax)}
 <rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.05"/>
