@@ -1285,6 +1285,19 @@ PLANET_VAR = f"""<circle cx="118" cy="62" r="50" fill="#0b1633" stroke="#2c4fa8"
 COLUNAS_VAR = f"""<rect x="14" y="44" width="30" height="246" fill="url(#colG)" opacity="0.92"/><rect x="92" y="72" width="22" height="218" fill="url(#colG)" opacity="0.92"/><rect x="176" y="52" width="28" height="238" fill="url(#colG)" opacity="0.92"/><rect x="268" y="82" width="20" height="208" fill="url(#colG)" opacity="0.92"/><rect x="376" y="38" width="34" height="252" fill="url(#colG)" opacity="0.92"/><rect x="468" y="76" width="22" height="214" fill="url(#colG)" opacity="0.92"/><rect x="556" y="48" width="30" height="242" fill="url(#colG)" opacity="0.92"/><rect x="654" y="86" width="22" height="204" fill="url(#colG)" opacity="0.92"/><rect x="742" y="42" width="34" height="248" fill="url(#colG)" opacity="0.92"/><rect x="836" y="68" width="26" height="222" fill="url(#colG)" opacity="0.92"/><polygon points="140,0 200,0 300,290 70,290" fill="url(#shaftB)"/><polygon points="720,0 780,0 880,290 650,290" fill="url(#shaftR)"/><rect x="0" y="150" width="900" height="140" fill="url(#fogG)"/>"""
 
 
+EXTRA_DEFS = """<linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
+<linearGradient id="espacoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040a"/><stop offset="1" stop-color="#0a1530"/></linearGradient>
+<radialGradient id="planetaG" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#2a5fb0"/><stop offset="0.6" stop-color="#0f2a5e"/><stop offset="1" stop-color="#060d22"/></radialGradient>
+<radialGradient id="fogo"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.3" stop-color="#ffd36b"/><stop offset="0.65" stop-color="#ff7a2a" stop-opacity="0.8"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="motor"><stop offset="0" stop-color="#e6f6ff"/><stop offset="0.4" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2a6cff" stop-opacity="0"/></radialGradient>
+<radialGradient id="hitL"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.6"/><stop offset="0.4" stop-color="#ff9a3a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="flare" x1="0" x2="1"><stop offset="0" stop-color="#7fdcff" stop-opacity="0"/><stop offset="0.5" stop-color="#e8fbff" stop-opacity="1"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></linearGradient>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35"/></filter>
+<filter id="rimWhite" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.62 0 0 0 0  0 0.64 0 0 0  0 0 0.72 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.2" dy="1.2" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#dff0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.6" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
+<filter id="rimPurple" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.20 0 0 0 0  0 0.12 0 0 0  0 0 0.28 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#d6a0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
+"""
+
+
 def build():
     rng = random.Random(21)
     names = T["duel_names"]
@@ -1412,17 +1425,7 @@ def build():
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{T["alt_duel"]}">
 <title>{T["alt_duel"]}</title>
 <defs>{DEFS_OLD}
-<linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
-<linearGradient id="espacoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040a"/><stop offset="1" stop-color="#0a1530"/></linearGradient>
-<radialGradient id="planetaG" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#2a5fb0"/><stop offset="0.6" stop-color="#0f2a5e"/><stop offset="1" stop-color="#060d22"/></radialGradient>
-<radialGradient id="fogo"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.3" stop-color="#ffd36b"/><stop offset="0.65" stop-color="#ff7a2a" stop-opacity="0.8"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>
-<radialGradient id="motor"><stop offset="0" stop-color="#e6f6ff"/><stop offset="0.4" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2a6cff" stop-opacity="0"/></radialGradient>
-<radialGradient id="hitL"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.6"/><stop offset="0.4" stop-color="#ff9a3a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
-<linearGradient id="flare" x1="0" x2="1"><stop offset="0" stop-color="#7fdcff" stop-opacity="0"/><stop offset="0.5" stop-color="#e8fbff" stop-opacity="1"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></linearGradient>
-<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35"/></filter>
-<filter id="rimWhite" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.62 0 0 0 0  0 0.64 0 0 0  0 0 0.72 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.2" dy="1.2" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#dff0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.6" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
-<filter id="rimPurple" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.20 0 0 0 0  0 0.12 0 0 0  0 0 0.28 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#d6a0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
-</defs>
+{EXTRA_DEFS}</defs>
 <g clip-path="url(#cpD)">
 <rect width="{W}" height="{H}" fill="url(#bgD)"/>
 <g>{a_translate(shake_frames(big_hits))}
