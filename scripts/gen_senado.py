@@ -66,6 +66,7 @@ class Cena:
         self.beats = []                    # (t, xc, side, big, yy, ey)
         self.style = {}                    # t -> (tipo de golpe, indice, ultimo)
         self.locks = []                    # (t0, t1) de travas e rajadas, para a camera
+        self.oj, self.os = 12, -24         # deslocamento ombro/corpo do Jedi e do Sith (muda com o lutador)
         self.sq = [(0, 1, 1)]              # agachamento do Yoda
         self.sqe = [(0, 1, 1)]
 
@@ -122,8 +123,8 @@ def seq(c, items, side0):
     side_prev = side0
     for (t, xc, side, big, yy, ey, kind) in items:
         g = 104 if kind == "esquiva" else G_X
-        yx = xc - side * g / 2 - side * 12
-        ex = xc + side * g / 2 + side * 24
+        yx = xc - side * g / 2 - side * c.oj
+        ex = xc + side * g / 2 - side * c.os
         troca = side != side_prev
         if prev is not None:
             pt, pyx, pex = prev
@@ -153,6 +154,7 @@ def seq(c, items, side0):
         end = (t, yx, ex)
         if kind == "esquiva":
             c.esq = (t, side, yx, ex)
+            c.esqs = getattr(c, "esqs", []) + [(t, side, yx, ex)]
             c.sq += [(t - 0.3, 1, 1), (t, 1.1, 0.72), (t + 0.4, 1.1, 0.72), (t + 0.7, 1, 1)]
             c.tilt("y", t - 0.25, t, t + 0.65, -side * 26)
             c.tilt("e", t - 0.3, t, t + 0.4, side * 8)
@@ -192,7 +194,7 @@ def _meia(lado):
             f'<rect x="{0 if s > 0 else -30}" y="-5" width="30" height="3.4" rx="1.7" fill="#7fdcff" opacity="0.85"/>')
 
 
-def cadeira(t_in, t_hover, t_throw, th, p0, ph, alvo, cut=False, devolve=None):
+def cadeira(t_in, t_hover, t_throw, th, p0, ph, alvo, cut=False, devolve=None, meia=None):
     """Cadeira flutuante: sobe do fosso, paira, e e arremessada contra `alvo` (chega em th).
     cut: no impacto as duas metades se separam. devolve: ponto para onde volta, empurrada de volta."""
     path = [(t_in, p0[0], p0[1]), (t_hover, ph[0], ph[1])]
@@ -218,7 +220,7 @@ def cadeira(t_in, t_hover, t_throw, th, p0, ph, alvo, cut=False, devolve=None):
     if not cut:
         esq = dir_ = ""
     return (f'<g opacity="0">{a_opacity(op)}<g>{a_translate(path)}<g>{gd.a_rotate(spin, 0, 0)}'
-            f'<g>{esq}{_meia(-1)}</g><g>{dir_}{_meia(1)}</g></g></g></g>')
+            f'<g>{esq}{(meia or _meia)(-1)}</g><g>{dir_}{(meia or _meia)(1)}</g></g></g></g>')
 
 
 # ====================================================================== cenario do Senado
