@@ -151,7 +151,7 @@ class Fighter:
         shadow = a_translate([(t, x - self.bx, 0) for t, x, y in self.pos])
         tag = text_path(GOTHIC, name, 13, 3, 0, 34 if self.n > 0 else 52, name_color, "middle") if name else ""
         return f"""<g transform="translate({self.bx} {GROUND})">
-<g>{shadow}{tag}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="{pool}" opacity="0.2" filter="url(#bl)"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
+<g>{shadow}{tag}<ellipse cx="0" cy="3" rx="{_f(self.sc * 62)}" ry="7" fill="url(#{'glowR' if pool[1:3] >= 'c0' else 'glowL'})" opacity="0.95"/><ellipse cx="0" cy="2" rx="{_f(self.sc * 44)}" ry="4" fill="#000" opacity="0.7"/></g>
 <g>{a_translate(self.pos_off())}
 <g>{a_rotate(self.flip, 0, self.cy)}
 <g>{a_facing(self.face_f, self.sc, self.n)}
@@ -489,7 +489,7 @@ def force_push(o, direction, t0):
            f'<g>{a_scale([(t0 - 0.03, 0.2), (t0 + 0.4, 2.6)])}<circle r="22" fill="none" stroke="#bfe8ff" stroke-width="3"/></g></g>']
     for k in range(3):
         d = t0 + 0.07 * k
-        arc = f'<path d="M0 -62Q34 0 0 62" fill="none" stroke="#e6f6ff" stroke-width="{4 - k}" stroke-linecap="round" filter="url(#bl)"/>'
+        arc = f'<path d="M0 -62Q34 0 0 62" fill="none" stroke="#e6f6ff" stroke-width="{5 - k}" stroke-linecap="round" stroke-opacity="0.8"/>'
         out.append(f'<g opacity="0">{a_opacity([(d - 0.02, 0), (d, 0.85), (d + 0.55, 0)])}<g>{a_translate([(d, o[0], o[1]), (d + 0.55, o[0] + direction * 300, o[1])])}'
                    f'<g transform="scale({direction} 1)">{arc}</g></g></g>')
     return "".join(out)
@@ -624,7 +624,7 @@ def swoosh(f, t, t_prev):
     pts = [(p[0] + r * math.cos(math.radians(a0 + (a1 - a0) * k / 9)), p[1] + r * math.sin(math.radians(a0 + (a1 - a0) * k / 9))) for k in range(10)]
     d = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
     op = [(t - 0.34, 0), (t - 0.12, 0.65), (t + 0.04, 0)]
-    return f'<path d="{d}" fill="none" stroke="{f.color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0" filter="url(#bl)">{a_opacity(op)}</path>'
+    return f'<path d="{d}" fill="none" stroke="{f.color}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45" opacity="0">{a_opacity(op)}</path>'
 
 
 def shock(c, t0, color="#bfe8ff", r=130):
@@ -887,7 +887,7 @@ def clamp_focus(S, x, y):
 def burst(c, t0, big, rng):
     """Chuva de faiscas: particulas em arco balistico a partir do ponto de choque."""
     out = []
-    n = int(10 + 6 * big)
+    n = int(5 + 3 * big)
     for _ in range(n):
         ang = rng.uniform(-math.pi, 0) if rng.random() < 0.8 else rng.uniform(0, math.pi)
         v = rng.uniform(30, 95) * (0.8 + 0.4 * big)
@@ -1204,7 +1204,9 @@ PLANET_VAR = f"""<circle cx="118" cy="62" r="50" fill="#0b1633" stroke="#2c4fa8"
 COLUNAS_VAR = f"""<rect x="14" y="44" width="30" height="246" fill="url(#colG)" opacity="0.92"/><rect x="92" y="72" width="22" height="218" fill="url(#colG)" opacity="0.92"/><rect x="176" y="52" width="28" height="238" fill="url(#colG)" opacity="0.92"/><rect x="268" y="82" width="20" height="208" fill="url(#colG)" opacity="0.92"/><rect x="376" y="38" width="34" height="252" fill="url(#colG)" opacity="0.92"/><rect x="468" y="76" width="22" height="214" fill="url(#colG)" opacity="0.92"/><rect x="556" y="48" width="30" height="242" fill="url(#colG)" opacity="0.92"/><rect x="654" y="86" width="22" height="204" fill="url(#colG)" opacity="0.92"/><rect x="742" y="42" width="34" height="248" fill="url(#colG)" opacity="0.92"/><rect x="836" y="68" width="26" height="222" fill="url(#colG)" opacity="0.92"/><polygon points="140,0 200,0 300,290 70,290" fill="url(#shaftB)"/><polygon points="720,0 780,0 880,290 650,290" fill="url(#shaftR)"/><rect x="0" y="150" width="900" height="140" fill="url(#fogG)"/>"""
 
 
-EXTRA_DEFS = """<linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
+EXTRA_DEFS = """<linearGradient id="pilarG" x1="0" x2="1"><stop offset="0" stop-color="#04060d" stop-opacity="0"/><stop offset="0.3" stop-color="#04060d"/><stop offset="0.7" stop-color="#04060d"/><stop offset="1" stop-color="#04060d" stop-opacity="0"/></linearGradient>
+<linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050a" stop-opacity="0"/><stop offset="1" stop-color="#03050a" stop-opacity="0.75"/></linearGradient>
+<linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
 <radialGradient id="planetaG" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#2a5fb0"/><stop offset="0.6" stop-color="#0f2a5e"/><stop offset="1" stop-color="#060d22"/></radialGradient>
 <radialGradient id="fogo"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.3" stop-color="#ffd36b"/><stop offset="0.65" stop-color="#ff7a2a" stop-opacity="0.8"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>
 <radialGradient id="motor"><stop offset="0" stop-color="#e6f6ff"/><stop offset="0.4" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2a6cff" stop-opacity="0"/></radialGradient>
@@ -1319,7 +1321,7 @@ def build():
         colunas += f'<polygon points="{sx},0 {sx + 60},0 {sx + 160},{GROUND} {sx - 70},{GROUND}" fill="url(#{cor})"/>'
     colunas += f'<rect x="900" y="150" width="1500" height="140" fill="url(#fogG)"/>'
     mid = (f'{colunas}<rect x="-40" y="{GROUND + 1}" width="{WORLD_W + 80}" height="2" fill="url(#floorD)"/>'
-           f'{embers(random.Random(5), 36, 1.0, width=2300)}')
+           f'{embers(random.Random(5), 16, 1.0, width=2300)}')
     piso = (f'<rect x="-200" y="{GROUND + 1}" width="{WORLD_W + 400}" height="700" fill="url(#pisoG)"/>'
             + "".join(f'<line x1="-200" y1="{GROUND + dy}" x2="{WORLD_W + 200}" y2="{GROUND + dy}" stroke="#4bd5ee" stroke-opacity="{op}" stroke-width="1"/>'
                       for dy, op in ((10, 0.22), (26, 0.16), (52, 0.11), (96, 0.07), (170, 0.045), (300, 0.025))))
@@ -1329,10 +1331,10 @@ def build():
     xf = -100
     while xf < 3900:
         wf = fr.randint(60, 110)
-        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{wf}" height="340" fill="#04060d" opacity="0.92" filter="url(#bl)"/>'
+        fore += f'<rect x="{xf}" y="{fr.randint(10, 46)}" width="{wf}" height="340" fill="url(#pilarG)" opacity="0.92"/>'
         xf += fr.randint(560, 760)
-    fore += f'<rect x="-60" y="300" width="4000" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
-    fore += embers(random.Random(9), 22, 2.0, blur=True, width=3900)
+    fore += f'<rect x="-60" y="300" width="4000" height="80" fill="url(#baseG)"/>'
+    fore += embers(random.Random(9), 8, 2.0, width=3900)
 
     climax = [
         f'<circle cx="450" cy="186" r="40" fill="none" stroke="#fff" stroke-width="5" opacity="0">'
@@ -1356,7 +1358,6 @@ def build():
 <rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.05"/>
 <rect width="{W}" height="{H}" fill="url(#vig)"/>
 <rect width="{W}" height="{H}" fill="#fff" opacity="0">{a_opacity(flash_frames(flashes))}</rect>
-<rect width="{W}" height="{H}" filter="url(#grain)" opacity="0.035"/>
 <rect width="{W}" height="22" fill="#000"/><rect y="{H - 22}" width="{W}" height="22" fill="#000"/>
 <rect width="{W}" height="{H}" fill="#000" opacity="1">{a24([(0, 1), (0.7, 0), (23.3, 0), (24, 1)])}</rect>
 </g>
