@@ -4,7 +4,7 @@
 
 <br/>
 
-<img src="assets/tagline.svg" alt="Desenvolvedor Backend e Full Stack em Recife. Constrói plataformas financeiras e sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados." width="100%"/>
+<img src="assets/tagline.svg" alt="Desenvolvedor Backend. Constrói sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados." width="100%"/>
 
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="LinkedIn de Vinícius França" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="Seguidores" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-followers.svg"/></a>
