@@ -27,7 +27,7 @@
 <h2 align="center"><img src="assets/h-duel.svg" alt="Os Duelos Da Força" width="100%"/></h2>
 
 <p align="center">
-  <img src="assets/duelo.svg" alt="Quatro duelos de sabre ao mesmo tempo, com a câmera cortando entre eles: Obi-Wan Kenobi contra Darth Vader, Mestre Yoda contra o Imperador Palpatine, Mace Windu contra Darth Maul e Anakin Skywalker contra Darth Tyranus" width="100%"/>
+  <img src="assets/duelo.svg" alt="Quatro duelos de sabre ao mesmo tempo, com a câmera cortando entre eles: Obi-Wan Kenobi contra Darth Vader, Mestre Yoda contra o Imperador Palpatine, Mace Windu contra Darth Maul e Anakin Skywalker contra Darth Tyranus, com stormtroopers atacando os Jedi, empurrões da Força e Vader sufocando um soldado" width="100%"/>
 </p>
 
 <div align="center">
