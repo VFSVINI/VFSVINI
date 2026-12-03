@@ -417,11 +417,161 @@ def glow_dooku(arm):
     return f'<g>{a_rotate(arm, -44, -136)}{blade(-100, -136, 5.5, 100, "#ff5a2a", "#ffe9de", direction=-1)}</g>'
 
 
-def glow_maul(arm):
+def glow_maul(arm, twirls=()):
+    """Sabre de duas laminas. Nos intervalos `twirls` (t0, t1) ele gira em torno da mao e forma um disco de luz."""
     eyes = ('<ellipse cx="-6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
             '<ellipse cx="6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>')
-    return (f'<g>{a_rotate(arm, -44, -136)}{blade(-110, -136, 5.5, 92, "#ff2a2a", "#ffe3e3", direction=-1)}'
-            f'{blade(-48, -136, 5.5, 78, "#ff2a2a", "#ffe3e3")}</g>{eyes}')
+    laminas = (blade(-110, -136, 5.5, 92, "#ff2a2a", "#ffe3e3", direction=-1)
+               + blade(-48, -136, 5.5, 78, "#ff2a2a", "#ffe3e3"))
+    if twirls:
+        fr, ang = [(0, 0)], 0
+        ring = [(0, 0)]
+        for t0, t1 in twirls:
+            fr += [(t0, ang), (t1, ang + 720)]
+            ang += 720
+            ring += [(t0 - 0.02, 0), (t0 + 0.1, 0.55), (t1 - 0.1, 0.55), (t1, 0)]
+        fr.append((DUR, ang))
+        laminas = (f'<g>{a_rotate(fr, -79, -136)}{laminas}</g>'
+                   f'<circle cx="-79" cy="-136" r="108" fill="none" stroke="#ff4a3a" stroke-width="7" opacity="0" filter="url(#bl)">{a_opacity(ring)}</circle>')
+    return f'<g>{a_rotate(arm, -44, -136)}{laminas}</g>{eyes}'
+
+
+
+
+# ---------------------------------------------------------------- soldados (silhuetas claras, viradas para a direita)
+def body_trooper():
+    a, d, tr = "#eef1f6", "#1b2028", "#c9d1dc"
+    return f"""<rect x="-14" y="-64" width="11" height="58" rx="4" fill="{a}"/><rect x="3" y="-64" width="11" height="58" rx="4" fill="{a}"/>
+<rect x="-16" y="-12" width="14" height="10" rx="3" fill="{d}"/><rect x="2" y="-12" width="14" height="10" rx="3" fill="{d}"/>
+<rect x="-21" y="-142" width="42" height="82" rx="9" fill="{a}"/>
+<rect x="-21" y="-96" width="42" height="7" fill="{d}"/><rect x="-5" y="-95" width="10" height="5" rx="1" fill="{tr}"/>
+<ellipse cx="-22" cy="-132" rx="9" ry="12" fill="{a}" stroke="{tr}"/>
+<ellipse cx="0" cy="-160" rx="15" ry="17" fill="{a}"/>
+<path d="M2 -168L15 -166L14 -154L5 -152Z" fill="{d}"/><path d="M7 -150L11 -143" stroke="{d}" stroke-width="3"/>
+<rect x="4" y="-126" width="18" height="9" rx="4" fill="{a}"/>
+<rect x="10" y="-125" width="52" height="7" rx="2" fill="#2a2f38"/><rect x="48" y="-123" width="12" height="3" fill="#555c68"/><rect x="2" y="-122" width="10" height="12" rx="2" fill="#2a2f38"/>"""
+
+
+def body_rebel():
+    return """<rect x="-14" y="-64" width="11" height="58" rx="4" fill="#7b6a48"/><rect x="3" y="-64" width="11" height="58" rx="4" fill="#7b6a48"/>
+<rect x="-16" y="-12" width="14" height="10" rx="3" fill="#2e2a20"/><rect x="2" y="-12" width="14" height="10" rx="3" fill="#2e2a20"/>
+<rect x="-20" y="-140" width="40" height="80" rx="9" fill="#8c7a55"/>
+<rect x="-20" y="-134" width="40" height="46" rx="6" fill="#4a4030"/><rect x="-20" y="-94" width="40" height="6" fill="#2e2a20"/>
+<circle cx="0" cy="-158" r="14" fill="#c9a98a"/>
+<path d="M-15 -160Q-15 -178 0 -178Q15 -178 15 -160L12 -164Q0 -168 -12 -164Z" fill="#59603a"/>
+<rect x="-1" y="-166" width="16" height="6" rx="3" fill="#2a2a20"/>
+<rect x="4" y="-126" width="18" height="9" rx="4" fill="#8c7a55"/><circle cx="25" cy="-121" r="5" fill="#c9a98a"/>
+<rect x="24" y="-125" width="18" height="6" rx="2" fill="#2a2f38"/>"""
+
+
+def _actor(body, sc, facing_right, pos_frames, rot_frames, op_frames):
+    """Soldado: posicao (x, y relativo ao chao), queda (rotacao em torno dos pes) e aparecimento."""
+    sx = sc if facing_right else -sc
+    return (f'<g opacity="0">{a_opacity(op_frames)}<g transform="translate(0 {GROUND})"><g>{a_translate(pos_frames)}'
+            f'<g>{a_rotate(rot_frames, 0, -6)}<g transform="scale({_f(sx, 3)} {sc})" filter="url(#rimWhite)">{body}</g></g></g></g></g>')
+
+
+def bolt(t0, p0, p1, color="#ff4a3a"):
+    ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+    dur = 0.2
+    return (f'<g opacity="0">{a_opacity([(t0 - 0.005, 0), (t0, 1), (t0 + dur, 1), (t0 + dur + 0.01, 0)])}'
+            f'<g>{a_translate([(t0, p0[0], p0[1]), (t0 + dur, p1[0], p1[1])])}<g transform="rotate({ang:.1f})">'
+            f'<rect x="-12" y="-3.6" width="24" height="7.2" rx="3.6" fill="{color}" opacity="0.55" filter="url(#bl)"/>'
+            f'<rect x="-9" y="-1.3" width="18" height="2.6" rx="1.3" fill="#ffe2dc"/></g></g></g>')
+
+
+def force_push(o, direction, t0):
+    """Onda da Forca: anel na origem e tres arcos que correm na direcao do empurrao."""
+    out = [f'<g transform="translate({_f(o[0])} {_f(o[1])})" opacity="0">{a_opacity([(t0 - 0.03, 0), (t0, 0.9), (t0 + 0.4, 0)])}'
+           f'<g>{a_scale([(t0 - 0.03, 0.2), (t0 + 0.4, 2.6)])}<circle r="22" fill="none" stroke="#bfe8ff" stroke-width="3"/></g></g>']
+    for k in range(3):
+        d = t0 + 0.07 * k
+        arc = f'<path d="M0 -62Q34 0 0 62" fill="none" stroke="#e6f6ff" stroke-width="{4 - k}" stroke-linecap="round" filter="url(#bl)"/>'
+        out.append(f'<g opacity="0">{a_opacity([(d - 0.02, 0), (d, 0.85), (d + 0.55, 0)])}<g>{a_translate([(d, o[0], o[1]), (d + 0.55, o[0] + direction * 300, o[1])])}'
+                   f'<g transform="scale({direction} 1)">{arc}</g></g></g>')
+    return "".join(out)
+
+
+def pick_window(f, length, dx_max, start_from, step=0.1):
+    """Primeiro instante >= start_from em que o lutador nao troca de lado e anda pouco durante `length` segundos."""
+    t = start_from
+    while t + length <= 23.8:
+        ts = [t + step * k for k in range(int(length / step) + 1)]
+        lado = f.f(t)
+        xs = [f.x(u) for u in ts]
+        if all(f.f(u) == lado for u in ts) and max(xs) - min(xs) <= dx_max:
+            return round(t, 1), lado
+        t += step
+    return None
+
+
+def esquadrao(jedi, s0, duelo):
+    """Tres stormtroopers vem atirando contra o Jedi; ele os empurra com a Forca e eles caem. Devolve (svg, evento de camera)."""
+    sd = jedi.f(s0)               # lado em que ficam os soldados (a frente do Jedi)
+    fim = s0 + 3.5
+    tp = s0 + 1.9
+    out = []
+    for i in range(3):
+        off, lane = 160 + i * 46, 22 + (i % 2) * 12
+        xs_hit = jedi.x(tp) + sd * off
+        pos = []
+        t = s0
+        while t <= tp + 1e-9:
+            entra = max(0.0, 1.0 - (t - s0) / 0.7)
+            pos.append((t, jedi.x(t) + sd * (off + 130 * entra), lane))
+            t += 0.15
+        th = tp + 0.06 * i
+        pos += [(th, xs_hit, lane), (th + 0.28, xs_hit + sd * 70, lane - 84), (th + 0.66, xs_hit + sd * 128, lane)]
+        rot = [(s0, 0), (th, 0), (th + 0.66, sd * 100), (fim, sd * 100)]
+        op = [(s0 - 0.01, 0), (s0 + 0.01, 0), (s0 + 0.35, 1), (fim - 0.45, 1), (fim, 0)]
+        out.append(_actor(body_trooper(), 0.92, sd == -1, pos, rot, op))
+        # tiros: tres por soldado, ate o empurrao
+        for k in range(3):
+            tl = s0 + 0.5 + 0.4 * k + 0.11 * i
+            if tl + 0.2 > tp:
+                break
+            tx = jedi.x(tl) + sd * (off + 0)
+            mx, my = tx - sd * 56, GROUND + lane - 114
+            gx, gy = jedi.x(tl + 0.2) + sd * 30, GROUND + jedi.y(tl + 0.2) - 108
+            out.append(bolt(tl, (mx, my), (gx, gy)))
+            out.append(spark((gx, gy), tl + 0.2, 0.35))
+    o = (jedi.x(tp) + sd * 30, GROUND + jedi.y(tp) - 112)
+    out.append(force_push(o, sd, tp))
+    return "".join(out), (tp + 0.2, (jedi.x(tp) + sd * 120, GROUND - 110), 1.4, duelo)
+
+
+def sufocar(sith, s0, duelo):
+    """Gesto classico de Vader: estende a mao, levanta um soldado e o sufoca; depois o larga."""
+    dv = sith.f(s0)               # direcao para onde ele olha (n=-1: f=-1 e esquerda)
+    fim = s0 + 3.7
+    xv = sith.x(s0 + 0.6) + dv * 122
+    lane = 22
+    ombro = (sith.x(s0 + 0.6) + dv * 18, GROUND - 0.9 * 128)
+    pesc_alto = (xv, GROUND + lane - 62 - 150)
+    L = math.hypot(pesc_alto[0] - ombro[0], pesc_alto[1] - ombro[1])
+    ang = -math.degrees(math.atan2(ombro[1] - pesc_alto[1], abs(pesc_alto[0] - ombro[0])))
+    t_up, t_dn = s0 + 0.9, s0 + 2.4
+    pos = [(s0, xv, lane), (s0 + 0.35, xv, lane), (t_up, xv, lane - 62)]
+    t = t_up
+    while t < t_dn:
+        t += 0.12
+        pos.append((t, xv + (3 if int(t * 10) % 2 else -3), lane - 62 + (4 if int(t * 7) % 2 else -2)))
+    pos += [(t_dn + 0.28, xv, lane), (fim, xv, lane)]
+    rot = [(s0, 0), (t_up, 0), (t_dn, 0), (t_dn + 0.28, dv * 82), (fim, dv * 82)]
+    op = [(s0 - 0.01, 0), (s0 + 0.01, 0), (s0 + 0.3, 1), (fim - 0.45, 1), (fim, 0)]
+    vit = _actor(body_rebel(), 0.9, dv == -1, pos, rot, op)
+    # braco estendido de Vader (luva em garra), sobe junto com o soldado
+    arm = (f'<rect x="0" y="-5" width="{_f(L - 14)}" height="10" rx="5" fill="#101018" stroke="#1c1c28"/>'
+           f'<circle cx="{_f(L - 12)}" cy="0" r="6" fill="#0c0c12" stroke="#1c1c28"/>'
+           f'<path d="M{_f(L - 8)} -5l9 -6M{_f(L - 6)} 0l12 0M{_f(L - 8)} 5l9 6" stroke="#0c0c12" stroke-width="2.4" stroke-linecap="round"/>')
+    braco = (f'<g opacity="0">{a_opacity([(s0 + 0.3, 0), (s0 + 0.45, 1), (t_dn, 1), (t_dn + 0.2, 0)])}'
+             f'<g transform="translate({_f(ombro[0])} {_f(ombro[1])}) scale({dv} 1)"><g>{a_rotate([(s0 + 0.3, -4), (t_up, ang), (t_dn, ang)], 0, 0)}{arm}</g></g></g>')
+    aura = (f'<g opacity="0">{a_opacity([(s0 + 0.5, 0), (t_up, 1), (t_dn, 1), (t_dn + 0.15, 0)])}'
+            f'<g transform="translate({_f(xv)} {_f(pesc_alto[1])})">'
+            '<circle r="10" fill="none" stroke="#9fd8ff" stroke-width="2.4" filter="url(#bl)"><animate attributeName="r" values="8;26" dur="0.55s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.95;0" dur="0.55s" repeatCount="indefinite"/></circle>'
+            '<circle r="6" fill="#e6f6ff" opacity="0.55" filter="url(#bl)"/></g>'
+            f'<path d="M{_f(ombro[0] + dv * (L - 6) * 0.9)} {_f(ombro[1] - 20)}L{_f(xv)} {_f(pesc_alto[1])}" stroke="#bfe8ff" stroke-width="1.6" stroke-dasharray="3 5" fill="none"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="0.4s" repeatCount="indefinite"/></path></g>')
+    return vit + braco + aura, (s0 + 1.5, (xv, GROUND - 190), 1.5, duelo)
 
 
 def spark(c, t0, big=1.0):
@@ -930,10 +1080,15 @@ def build():
               "D": (("ANAKIN SKYWALKER", "#3d8bff", glow_anakin, body_anakin, "rimBlue", "#3d8bff", "anakin", "#6FA8FF"),
                     ("DARTH TYRANUS", "#ff5a2a", glow_dooku, body_dooku, "rimRed", "#ff3a3a", "tyranus", "#FF7A4A"))}
     extras = []
+    duelistas = {"A": (obi, vader)}
+    giros = {}
     for (duelo, dx, dt) in (("C", DUELOS_DX[0], DUELOS_DT[0]), ("D", DUELOS_DX[1], DUELOS_DT[1])):
         (jn, jc, jglow, jbody, jrim, jpool, jkey, jlab), (sn, sc_, sglow, sbody, srim, spool, skey, slab) = elenco[duelo]
         jedi = clone_fighter(obi, jn, jc, dt, dx)
         sith = clone_fighter(vader, sn, sc_, dt, dx)
+        duelistas[duelo] = (jedi, sith)
+        tempos_choque = sorted((t + dt) % DUR for t, c, big in a_impacts)
+        giros[duelo] = [(a + 0.5, b - 0.4) for a, b in zip(tempos_choque, tempos_choque[1:]) if b - a > 1.5][:4]
         for t, c, big in a_impacts:
             tn = (t + dt) % DUR
             IMPACTS.append((tn, (c[0] + dx, c[1]), big))
@@ -948,7 +1103,8 @@ def build():
         nome_j = names.get(jkey, jn)
         nome_s = names.get(skey, sn)
         extras.append(jedi.render(jbody(jedi.alpha), jglow(jedi.alpha), jrim, jpool, nome_j, jlab))
-        extras.append(sith.render(sbody(sith.alpha), sglow(sith.alpha), srim, spool, nome_s, slab))
+        sglow_arm = sglow(sith.alpha, giros[duelo]) if skey == "maul" else sglow(sith.alpha)
+        extras.append(sith.render(sbody(sith.alpha), sglow_arm, srim, spool, nome_s, slab))
 
     bodies = [
         obi.render(body_obi(obi.alpha), glow_obi(obi.alpha), "rimBlue", "#4bd5ee", names["obi"], "#4BD5EE"),
@@ -957,6 +1113,20 @@ def build():
         emp.render(body_emperor(emp.alpha, emp.alpha2), glow_emperor(emp.alpha), "rimRed", "#ff3a3a", names["emp"], "#FF5A5A"),
     ] + extras
 
+    forca_svg = []
+    inicio_esq = {"A": 9.0, "C": 3.0, "D": 12.0}
+    inicio_suf = {"A": 3.0, "C": 8.0, "D": 4.0}
+    for duelo, (jd, sd_) in duelistas.items():
+        w = pick_window(jd, 3.5, 420, inicio_esq[duelo])
+        if w:
+            svg_e, ev = esquadrao(jd, w[0], duelo)
+            forca_svg.append(svg_e)
+            tagged.append(ev)
+        w = pick_window(sd_, 3.7, 70, inicio_suf[duelo])
+        if w:
+            svg_s, ev = sufocar(sd_, w[0], duelo)
+            forca_svg.append(svg_s)
+            tagged.append(ev)
     sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
     bursts = "".join(burst(c, t, big, random.Random(int(t * 100))) for t, c, big in IMPACTS)
     cam, shots = camera_arena(tagged)
@@ -999,7 +1169,7 @@ def build():
     piso = (f'<rect x="-200" y="{GROUND + 1}" width="{WORLD_W + 400}" height="700" fill="url(#pisoG)"/>'
             + "".join(f'<line x1="-200" y1="{GROUND + dy}" x2="{WORLD_W + 200}" y2="{GROUND + dy}" stroke="#4bd5ee" stroke-opacity="{op}" stroke-width="1"/>'
                       for dy, op in ((10, 0.22), (26, 0.16), (52, 0.11), (96, 0.07), (170, 0.045), (300, 0.025))))
-    main = f"{piso}{glows}{lights}{fixed_world}{fx_world}"
+    main = f"{piso}{glows}{lights}{fixed_world}{''.join(forca_svg)}{fx_world}"
     fore = ""
     fr = random.Random(17)
     xf = -100
@@ -1022,6 +1192,7 @@ def build():
 <radialGradient id="hitL"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.6"/><stop offset="0.4" stop-color="#ff9a3a" stop-opacity="0.2"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
 <linearGradient id="flare" x1="0" x2="1"><stop offset="0" stop-color="#7fdcff" stop-opacity="0"/><stop offset="0.5" stop-color="#e8fbff" stop-opacity="1"/><stop offset="1" stop-color="#7fdcff" stop-opacity="0"/></linearGradient>
 <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35"/></filter>
+<filter id="rimWhite" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.62 0 0 0 0  0 0.64 0 0 0  0 0 0.72 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.2" dy="1.2" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#dff0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.6" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
 <filter id="rimPurple" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix in="SourceGraphic" type="matrix" values="0.20 0 0 0 0  0 0.12 0 0 0  0 0 0.28 0 0  0 0 0 1 0" result="dark"/><feOffset in="SourceAlpha" dx="-2.4" dy="1.3" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/><feFlood flood-color="#d6a0ff" flood-opacity="0.95" result="c"/><feComposite in="c" in2="edge" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="0.7" result="rimb"/><feMerge><feMergeNode in="dark"/><feMergeNode in="rimb"/></feMerge></filter>
 </defs>
 <g clip-path="url(#cpD)">
