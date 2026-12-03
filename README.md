@@ -30,6 +30,10 @@
   <img src="assets/duelo.svg" alt="Quatro duelos de sabre ao mesmo tempo, com a câmera cortando entre eles: Obi-Wan Kenobi contra Darth Vader, Mestre Yoda contra o Imperador Palpatine, Mace Windu contra Darth Maul e Anakin Skywalker contra Darth Tyranus, com stormtroopers atacando os Jedi, empurrões da Força e Vader sufocando um soldado, entre cortes para a guerra no céu com Star Destroyers, TIEs, X-Wings e a Millennium Falcon" width="100%"/>
 </p>
 
+<p align="center">
+  <img src="assets/senado.svg" alt="Sessenta segundos sem parar de Mestre Yoda contra o Imperador Palpatine, inspirados no duelo do Senado: troca de golpes, Raio da Forca absorvido e devolvido pelo sabre, choque de Forcas, cadeiras do Senado arremessadas e um choque final que lança os dois para longe" width="100%"/>
+</p>
+
 <div align="center">
 <img src="assets/divider.svg" alt="" width="100%"/>
 </div>
