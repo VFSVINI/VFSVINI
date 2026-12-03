@@ -466,9 +466,9 @@ def build():
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="none" stroke="{YELLOW}" stroke-opacity="0.45"/>
 </svg>
 """
-    (OUT / "senado.svg").write_text(svg, encoding="utf-8")
+    (OUT / "_senado_parte.svg").write_text(svg, encoding="utf-8")
 
 
 if __name__ == "__main__":
     build()
-    print("senado.svg", (OUT / "senado.svg").stat().st_size // 1024, "KB")
+    print("parte do senado", (OUT / "_senado_parte.svg").stat().st_size // 1024, "KB")

@@ -391,6 +391,8 @@ def body_maul(arm):
 <path d="M-14 -150L14 -150L33 -138L32 -70L-32 -70L-33 -138Z" fill="#23232c"/><path d="M0 -148L0 -72M-16 -140L-18 -72M16 -140L18 -72" stroke="#0f0f14" stroke-width="1.6" fill="none"/>
 <rect x="-32" y="-78" width="64" height="9" fill="#2a2a33"/><rect x="-6" y="-77" width="12" height="7" rx="2" fill="#aeb6c4"/>
 <rect x="39" y="-140" width="15" height="60" rx="7" fill="#17171d"/><circle cx="46" cy="-80" r="6" fill="#c1241c"/>
+<rect x="-9" y="-166" width="18" height="22" rx="5" fill="#a81d17"/><path d="M-9 -152L9 -152" stroke="#120a0a" stroke-width="2.4"/>
+<g transform="translate(0 10)">
 <path d="M-14 -197L-20 -214L-8 -201Z M-7 -200L-8 -220L-1 -202Z M0 -201L2 -222L7 -201Z M8 -200L14 -217L12 -198Z M14 -196L22 -209L16 -193Z" fill="#120a0a"/>
 <circle cx="0" cy="-182" r="17" fill="#c1241c"/>
 <path d="M-17 -183Q-9 -192 0 -183Q9 -192 17 -183Q9 -177 0 -179Q-9 -177 -17 -183Z" fill="#120a0a"/>
@@ -398,6 +400,7 @@ def body_maul(arm):
 <ellipse cx="-6" cy="-182" rx="3.3" ry="1.5" fill="#ffd23f"/><ellipse cx="6" cy="-182" rx="3.3" ry="1.5" fill="#ffd23f"/>
 <path d="M-11.5 -187.5L-3 -183.4M11.5 -187.5L3 -183.4" stroke="#120a0a" fill="none" stroke-width="2.4" stroke-linecap="round"/>
 <path d="M-5 -170.6Q0 -174.6 5 -170.6" stroke="#120a0a" fill="none" stroke-width="1.9" stroke-linecap="round"/>
+</g>
 <g>{a_rotate(arm, -44, -136)}
 <rect x="-74" y="-141" width="30" height="10" rx="5" fill="#17171d" stroke="#25252d"/>
 <circle cx="-76" cy="-136" r="5.5" fill="#c1241c"/>
@@ -419,8 +422,8 @@ def glow_dooku(arm):
 
 def glow_maul(arm, twirls=()):
     """Sabre de duas laminas. Nos intervalos `twirls` (t0, t1) ele gira em torno da mao e forma um disco de luz."""
-    eyes = ('<ellipse cx="-6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
-            '<ellipse cx="6" cy="-182" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>')
+    eyes = ('<ellipse cx="-6" cy="-172" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>'
+            '<ellipse cx="6" cy="-172" rx="5" ry="3" fill="#ffd23f" opacity="0.5" filter="url(#bl)"/>')
     laminas = (blade(-110, -136, 5.5, 92, "#ff2a2a", "#ffe3e3", direction=-1)
                + blade(-48, -136, 5.5, 78, "#ff2a2a", "#ffe3e3"))
     if twirls:
@@ -971,7 +974,6 @@ def clone_fighter(src, name, color, dt, dx):
 
 
 # ====================================================================== guerra no ceu: naves, tiros, explosoes e cortes
-CORTES = [(2.0, 4.2), (7.0, 9.2), (12.0, 14.2), (17.0, 19.2)]   # (inicio, fim) dos cortes para o espaco
 
 
 def _p(v):
@@ -1044,149 +1046,66 @@ def explosao(c, t0, r=40, dur=0.9):
             f'<g opacity="0">{a_opacity([(t0, 0), (t0 + 0.04, 0.9), (t0 + dur * 0.9, 0)])}<g>{a_scale([(t0, 0.2), (t0 + dur * 0.9, 2.6)])}<circle r="{r * 0.7:.0f}" fill="none" stroke="#ffd9a0" stroke-width="3"/></g></g>{deb}</g>')
 
 
-def _estrelas(rng, n, t0, t1, deriva):
-    pts = "".join(f'<circle cx="{rng.uniform(0, 900 + abs(deriva)):.0f}" cy="{rng.uniform(22, 350):.0f}" r="{rng.uniform(0.5, 1.7):.2f}" fill="#fff" opacity="{rng.uniform(0.4, 0.95):.2f}"/>' for _ in range(n))
-    return f'<g>{a_translate([(t0, 0, 0), (t1, deriva, 0)])}{pts}</g>'
-
-
-def _planeta(cx, cy, r):
-    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#planetaG)"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#6aa8ff" stroke-opacity="0.45" stroke-width="2"/>'
-
-
-def _em(frames, t):
-    return interp(frames, t)
-
-
-def cena_ataque(t0, t1):
-    """Tres X-Wings atacam em linha a um Star Destroyer, que responde com turbolasers."""
-    rng = random.Random(3)
-    d = t1 - t0
-    out = [_estrelas(rng, 70, t0, t1, -70), _planeta(130, 440, 210)]
-    out.append(_nave(nave_destroyer(640), [(t0, 290, 124), (t1, 380, 134)]))
-    for k, (ox, oy, sc) in enumerate(((0, 0, 0.95), (-52, 26, 0.8), (-52, -22, 0.8))):
-        pos = [(t0, -130 + ox, 262 + oy), (t1, 1040 + ox, 218 + oy)]
-        out.append(_nave(nave_xwing(sc), pos))
-        for j in range(4):
-            tl = t0 + 0.35 + 0.5 * j + 0.09 * k
-            x, y = _em(pos, tl)
-            out.append(laser_nave(tl, (x + 34, y - 3), (x + 160 + 24 * j, 156 + 4 * k), "#58ff7a", 0.35))
-    for j in range(6):
-        tl = t0 + 0.4 + 0.38 * j
-        x, y = _em([(t0, -130, 262), (t1, 1040, 218)], tl + 0.35)
-        out.append(laser_nave(tl, (330 + 70 * j % 220, 160), (x, y), "#ff3b3b", 0.35, 44, 5))
-    for tt, x in ((0.9, 430), (1.5, 360), (2.0, 520)):
-        out.append(explosao((x, 152), t0 + tt, 26))
-    return "".join(out)
-
-
-def cena_falcao(t0, t1):
-    """A Millennium Falcon, vista de cima, e perseguida por TIEs e derruba dois deles."""
-    rng = random.Random(5)
-    out = [_estrelas(rng, 60, t0, t1, -240)]
-    for i in range(9):
-        y, x0, r = rng.uniform(40, 330), rng.uniform(300, 1100), rng.uniform(8, 26)
-        pts = " ".join(f"{r * math.cos(a) * rng.uniform(0.7, 1.1):.0f},{r * math.sin(a) * rng.uniform(0.7, 1.1):.0f}" for a in [k * math.pi / 3.5 for k in range(7)])
-        out.append(f'<g>{a_translate([(t0, x0, y), (t1, x0 - 620, y + 10)])}<polygon points="{pts}" fill="#2a303c" stroke="#7f95b8" stroke-opacity="0.45"/></g>')
-    falcao = [(t0, 270, 200), (t0 + 0.8, 340, 176), (t0 + 1.6, 410, 214), (t1, 480, 188)]
-    out.append(_nave(nave_falcao(1.35), falcao, rot=[(t0, 0), (t0 + 0.8, -9), (t0 + 1.6, 8), (t1, -3)]))
-    ties = [((t0, 10, 188), (t1, 215, 190), 1.2), ((t0, -60, 236), (t1, 150, 242), 1.85), ((t0, -10, 142), (t1, 175, 158), None)]
-    for k, (a, b, morre) in enumerate(ties):
-        pos = [a, b]
-        op = [(t0 - 0.01, 1), (morre, 1), (morre + 0.02, 0)] if morre is not None and False else None
-        if morre is not None:
-            op = [(0, 1), (t0 + morre - 0.01, 1), (t0 + morre, 0), (24, 0)]
-        out.append(_nave(nave_tie(1.0 - 0.1 * k), pos, op=op))
-        for j in range(4):
-            tl = t0 + 0.3 + 0.55 * j + 0.13 * k
-            if morre is not None and tl > t0 + morre - 0.3:
-                break
-            x, y = _em(pos, tl)
-            fx, fy = _em(falcao, tl + 0.4)
-            out.append(laser_nave(tl, (x + 26, y), (fx + 60 + 10 * j, fy - 18 + 36 * (j % 2) + 4), "#ff3b3b", 0.4, 30, 3.6))
-        if morre is not None:
-            x, y = _em(pos, t0 + morre)
-            fx, fy = _em(falcao, t0 + morre - 0.3)
-            out.append(laser_nave(t0 + morre - 0.38, (fx - 20, fy), (x, y), "#9fe8ff", 0.36, 44, 4))
-            out.append(explosao((x, y), t0 + morre, 34))
-    return "".join(out)
-
-
-def cena_corveta(t0, t1):
-    """Um Star Destroyer persegue uma corveta rebelde, que e atingida e explode."""
-    rng = random.Random(7)
-    out = [_estrelas(rng, 60, t0, t1, -80), _planeta(760, 470, 190)]
-    dest = [(t0, 760, 238), (t1, 680, 246)]
-    out.append(_nave(nave_destroyer(820), dest, flip=True))
-    corv = [(t0, 340, 190), (t1, 205, 184)]
-    op = [(0, 1), (t0 + 1.8, 1), (t0 + 1.82, 0), (24, 0)]
-    out.append(_nave(nave_corveta(190), corv, rot=[(t0, 0), (t1, -4)], op=op, flip=True))
-    for j in range(7):
-        tl = t0 + 0.2 + 0.32 * j
-        if tl > t0 + 1.6:
-            break
-        x, y = _em(corv, tl + 0.4)
-        out.append(laser_nave(tl, (_em(dest, tl)[0] - 395, 244 - 8 * (j % 3)), (x + 20, y + 6 * (j % 2)), "#ff3b3b", 0.4, 46, 5.2))
-        if j % 2 == 0:
-            out.append(explosao((x + 24, y + 2), tl + 0.4, 18, 0.6))
-    for j in range(3):
-        tl = t0 + 0.5 + 0.55 * j
-        out.append(laser_nave(tl, (_em(corv, tl)[0] + 100, 188), (_em(dest, tl + 0.4)[0] - 300, 226), "#58ff7a", 0.4, 30, 3.6))
-    x, y = _em(corv, t0 + 1.8)
-    out.append(explosao((x, y), t0 + 1.8, 62, 1.1))
-    out.append(explosao((x - 40, y + 8), t0 + 1.95, 40, 0.9))
-    return "".join(out)
-
-
-def cena_combate(t0, t1):
-    """Dogfight: X-Wings e TIEs se cruzam em alta velocidade, com tiros e explosoes."""
-    rng = random.Random(9)
-    d = t1 - t0
-    out = [_estrelas(rng, 80, t0, t1, -300), _planeta(780, 450, 200)]
-    mortos = []
-    for k in range(4):
-        y = 70 + 62 * k + rng.uniform(-12, 12)
-        a = (t0 - 0.2 * k, -120 - 70 * k, y + 20)
-        b = (t1, 1060, y - 26)
-        out.append(_nave(nave_xwing(0.85), [a, b]))
-        for j in range(3):
-            tl = t0 + 0.25 + 0.7 * j + 0.17 * k
-            x0, y0 = _em([a, b], tl)
-            out.append(laser_nave(tl, (x0 + 36, y0), (x0 + 330, y0 - 16 + 30 * (j % 2)), "#58ff7a", 0.45, 42, 4.4))
-    for k in range(7):
-        y = 60 + 44 * k + rng.uniform(-10, 10)
-        morre = [0.7, 1.2, 1.55, 2.0, None, None, None][k]
-        a = (t0 - 0.12 * k, 1060 + 60 * k, y - 16)
-        b = (t1, -140, y + 18)
-        op = [(0, 1), (t0 + morre - 0.01, 1), (t0 + morre, 0), (24, 0)] if morre is not None else None
-        out.append(_nave(nave_tie(0.85), [a, b], op=op, flip=True))
-        for j in range(2):
-            tl = t0 + 0.2 + 0.8 * j + 0.15 * k
-            if morre is not None and tl > t0 + morre - 0.2:
-                continue
-            x0, y0 = _em([a, b], tl)
-            out.append(laser_nave(tl, (x0 - 26, y0), (x0 - 320, y0 + 10 - 24 * (j % 2)), "#ff3b3b", 0.45, 36, 4))
-        if morre is not None:
-            x0, y0 = _em([a, b], t0 + morre)
-            out.append(explosao((x0, y0), t0 + morre, 30))
-    return "".join(out)
-
-
-def corte_espacial(t0, t1, conteudo):
-    """Corte de camera para o espaco: tela cheia, com fusao rapida na entrada e na saida."""
-    return (f'<g opacity="0">{a_opacity([(t0 - 0.09, 0), (t0, 1), (t1, 1), (t1 + 0.09, 0)])}<rect width="{W}" height="{H}" fill="url(#espacoG)"/>{conteudo}</g>')
-
-
 def ambiente_ceu():
-    """Naves miudas atravessando o fundo da arena (aparecem nos planos gerais)."""
+    """A guerra no ceu, sempre ao fundo: Star Destroyers cruzando, caças em perseguicao, a Millennium Falcon
+    com TIEs na cauda, tiros e explosoes. Fica na camada mais distante (parallax pequeno) e nunca disputa a cena
+    com os duelos."""
     rng = random.Random(23)
     out = ""
-    for k in range(7):
-        y = rng.uniform(26, 150)
+
+    def pos_at(x0, x1, y0, y1, t):
+        k = t / DUR
+        return (x0 + (x1 - x0) * k, y0 + (y1 - y0) * k)
+
+    # cruzadores: um atravessa devagar para a direita, outro, menor, volta para a esquerda
+    for (L, x0, x1, y, op, flip, expl) in ((420, -520, 1650, 70, 0.92, False, (3.5, 9.0, 14.5, 20.0)),
+                                           (280, 1700, -450, 140, 0.8, True, (6.0, 12.0, 18.5))):
+        out += _nave(nave_destroyer(L), [(0, x0, y), (DUR, x1, y)], op=[(0, 0), (1.5, op), (DUR - 1.5, op), (DUR, 0)], flip=flip)
+        for te in expl:
+            c = pos_at(x0, x1, y, y, te)
+            out += explosao((c[0] + (L * 0.12 if not flip else -L * 0.12), c[1] + rng.uniform(-9, 9)), te, 22)
+    # caças em perseguicao: (y, x0, x1, quem vai a frente)
+    for (y, x0, x1, tie_a_frente) in ((38, -120, 1380, False), (96, 1450, 60, True), (150, -200, 1300, False), (74, 1500, -100, False)):
+        dirx = 1 if x1 > x0 else -1
+        lider = nave_tie(0.4) if tie_a_frente else nave_xwing(0.44)
+        cacador = nave_xwing(0.44) if tie_a_frente else nave_tie(0.4)
+        flip = dirx < 0
+        gap = 110 * dirx
+        yo = rng.uniform(-8, 8)
+        op = [(0, 0), (1.5, 0.95), (DUR - 1.5, 0.95), (DUR, 0)]
+        out += _nave(lider, [(0, x0, y), (DUR, x1, y + yo)], op=op, flip=flip)
+        out += _nave(cacador, [(0, x0 - gap, y + 6), (DUR, x1 - gap, y + yo + 6)], op=op, flip=flip)
+        cor = "#5cff6a" if not tie_a_frente else "#ff4a3a"   # TIE atira verde, X-Wing atira vermelho
+        t = rng.uniform(2.0, 3.2)
+        while t < DUR - 2.5:
+            p0 = pos_at(x0 - gap, x1 - gap, y + 6, y + yo + 6, t)
+            p1 = pos_at(x0, x1, y, y + yo, t + 0.35)
+            out += laser_nave(t, (p0[0] + 24 * dirx, p0[1]), (p1[0], p1[1]), cor, 0.35, 22, 3)
+            t += rng.uniform(1.3, 2.1)
+    # Millennium Falcon fugindo, com dois TIEs na cauda trocando tiros
+    fx0, fx1, fy0, fy1 = -160, 1480, 112, 96
+    op = [(0, 0), (1.5, 1), (DUR - 1.5, 1), (DUR, 0)]
+    out += _nave(nave_falcao(0.3), [(0, fx0, fy0), (DUR, fx1, fy1)], op=op)
+    for k, off in enumerate((-260, -340)):
+        out += _nave(nave_tie(0.36), [(0, fx0 + off, fy0 + 14 - 26 * k), (DUR, fx1 + off, fy1 + 14 - 26 * k)], op=op)
+        t = 2.4 + 0.7 * k
+        while t < DUR - 2.5:
+            p0 = pos_at(fx0 + off, fx1 + off, fy0 + 14 - 26 * k, fy1 + 14 - 26 * k, t)
+            p1 = pos_at(fx0, fx1, fy0, fy1, t + 0.4)
+            out += laser_nave(t, (p0[0] + 14, p0[1]), p1, "#5cff6a", 0.4, 22, 3)
+            t += rng.uniform(1.6, 2.4)
+    t = 4.0
+    while t < DUR - 2.5:        # a Falcon responde com os canhoes
+        p0 = pos_at(fx0, fx1, fy0, fy1, t)
+        p1 = pos_at(fx0 - 220, fx1 - 220, fy0, fy1, t + 0.4)
+        out += laser_nave(t, (p0[0] - 30, p0[1] + 4), p1, "#ff4a3a", 0.4, 22, 3)
+        t += rng.uniform(2.6, 3.4)
+    # naves distantes cruzando
+    for k in range(6):
+        y = rng.uniform(20, 160)
         x0 = rng.uniform(-80, 300)
-        tipo = nave_tie(0.22) if k % 2 == 0 else nave_xwing(0.22)
-        pos = [(0, x0, y), (24, x0 + rng.uniform(900, 1300), y + rng.uniform(-30, 30))]
-        out += _nave(tipo, pos, op=[(0, 0), (2, 1), (22, 1), (24, 0)])
-    out += _nave(nave_destroyer(300), [(0, -200, 70), (24, 1500, 90)], op=[(0, 0), (1, 0.85), (23, 0.85), (24, 0)])
+        tipo = nave_tie(0.14) if k % 2 == 0 else nave_xwing(0.15)
+        out += _nave(tipo, [(0, x0, y), (DUR, x0 + rng.uniform(900, 1300), y + rng.uniform(-30, 30))], op=[(0, 0), (2, 0.8), (22, 0.8), (24, 0)])
     return out
 
 
@@ -1286,7 +1205,6 @@ COLUNAS_VAR = f"""<rect x="14" y="44" width="30" height="246" fill="url(#colG)" 
 
 
 EXTRA_DEFS = """<linearGradient id="pisoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1838"/><stop offset="0.35" stop-color="#070d22"/><stop offset="1" stop-color="#04060e"/></linearGradient>
-<linearGradient id="espacoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040a"/><stop offset="1" stop-color="#0a1530"/></linearGradient>
 <radialGradient id="planetaG" cx="0.4" cy="0.35" r="0.8"><stop offset="0" stop-color="#2a5fb0"/><stop offset="0.6" stop-color="#0f2a5e"/><stop offset="1" stop-color="#060d22"/></radialGradient>
 <radialGradient id="fogo"><stop offset="0" stop-color="#fff6d8"/><stop offset="0.3" stop-color="#ffd36b"/><stop offset="0.65" stop-color="#ff7a2a" stop-opacity="0.8"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>
 <radialGradient id="motor"><stop offset="0" stop-color="#e6f6ff"/><stop offset="0.4" stop-color="#6fc0ff"/><stop offset="1" stop-color="#2a6cff" stop-opacity="0"/></radialGradient>
@@ -1364,7 +1282,7 @@ def build():
             tagged.append(ev)
     sparks = "".join(spark(c, t, big) for t, c, big in IMPACTS)
     bursts = "".join(burst(c, t, big, random.Random(int(t * 100))) for t, c, big in IMPACTS)
-    cam, shots = camera_arena(tagged, CORTES)
+    cam, shots = camera_arena(tagged)
     big_hits = [(t, big) for t, big in shots if big >= 1.0]
     flashes = [(t, 0.04 + 0.025 * big) for t, big in shots if big >= 1.3]
 
@@ -1416,7 +1334,6 @@ def build():
     fore += f'<rect x="-60" y="300" width="4000" height="80" fill="#03050a" opacity="0.55" filter="url(#bl)"/>'
     fore += embers(random.Random(9), 22, 2.0, blur=True, width=3900)
 
-    cortes_svg = "".join(corte_espacial(a, b, f(a, b)) for (a, b), f in zip(CORTES, (cena_ataque, cena_falcao, cena_corveta, cena_combate)))
     climax = [
         f'<circle cx="450" cy="186" r="40" fill="none" stroke="#fff" stroke-width="5" opacity="0">'
         f'{a24([(23.0, 0), (23.05, 0.95), (23.7, 0)])}<animate attributeName="r" values="40;40;760" keyTimes="0;{_f(23.05 / DUR_CAM, 4)};{_f(23.7 / DUR_CAM, 4)}" dur="{DUR_CAM:g}s" repeatCount="indefinite"/></circle>',
@@ -1434,7 +1351,6 @@ def build():
 {cam_layer(1.0, cam, main)}
 {cam_layer(1.3, cam, fore)}
 </g>
-{cortes_svg}
 {streaks}
 {"".join(climax)}
 <rect width="{W}" height="{H}" fill="#0a2a6a" opacity="0.05"/>
@@ -1447,9 +1363,9 @@ def build():
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="none" stroke="{YELLOW}" stroke-opacity="0.45"/>
 </svg>
 """
-    (OUT / "duelo.svg").write_text(svg, encoding="utf-8")
+    (OUT / "_duelo_parte.svg").write_text(svg, encoding="utf-8")
 
 
 if __name__ == "__main__":
     build()
-    print("duelo.svg", (OUT / "duelo.svg").stat().st_size // 1024, "KB")
+    print("parte do duelo", (OUT / "_duelo_parte.svg").stat().st_size // 1024, "KB")

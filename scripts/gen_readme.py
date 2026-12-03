@@ -43,10 +43,6 @@ def build():
   <img src="assets/duelo.svg" alt="{T["alt_duel"]}" width="100%"/>
 </p>
 
-<p align="center">
-  <img src="assets/senado.svg" alt="{T["alt_senate"]}" width="100%"/>
-</p>
-
 {DIV}
 
 {heading("arsenal")}
