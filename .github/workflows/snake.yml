@@ -38,7 +38,7 @@ jobs:
           unzip -j -o "$RUNNER_TEMP/sf.zip" "SF Distant Galaxy.ttf" -d "$RUNNER_TEMP/sf"
           cp "$RUNNER_TEMP/sf/SF Distant Galaxy.ttf" fonts/SFDistantGalaxy.ttf
 
-      - name: Cards (dossier, languages, badges, missions)
+      - name: Cards (dossier, languages, badges)
         run: python scripts/gen_cards.py dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
