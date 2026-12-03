@@ -16,7 +16,7 @@ BLUE, YELLOW, RED = "#4BD5EE", "#FFE81F", "#FF5A5A"
 # (titulo da faixa, cor, [(arquivo, nome exibido)])
 BANDS = [
     (T["arsenal_bands"][0], BLUE, [[("java", "Java"), ("springboot", "Spring Boot")], [("csharp", "C#"), ("aspnet", "ASP.NET Core")],
-                                  [("go", "Go"), ("gin", "Gin")], [("python", "Python"), ("streamlit", "Streamlit")]]),
+                                  [("go", "Go"), ("gin", "Gin")], [("python", "Python"), ("django", "Django")]]),
     (T["arsenal_bands"][1], YELLOW, [("javascript", "JavaScript"), ("html5", "HTML5"), ("css3", "CSS3"), ("react", "React"),
                           ("angular", "Angular"), ("threedotjs", "Three.js"), ("apacheecharts", "ECharts"), ("leaflet", "Leaflet")]),
     (T["arsenal_bands"][2], RED, [("postgresql", "PostgreSQL"), ("timescale", "TimescaleDB"), ("redis", "Redis"),
@@ -25,7 +25,7 @@ BANDS = [
 ]
 
 BRAND = {
-    "gin": "#00ADD8",
+    "gin": "#00ADD8", "django": "#44B78B",
     "java": "#F89820", "springboot": "#6DB33F", "go": "#00ADD8", "python": "#FFD43B",
     "javascript": "#F7DF1E", "html5": "#FF6A3D", "css3": "#3B9CFF", "threedotjs": "#E8EEF8",
     "apacheecharts": "#FF4D6D", "leaflet": "#5BD94A",
