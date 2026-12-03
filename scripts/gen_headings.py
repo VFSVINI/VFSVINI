@@ -51,7 +51,7 @@ def footer():
 
 def tagline():
     """Faixa de apresentacao logo abaixo da abertura: cargo e uma frase sobre quem sou e o que procuro."""
-    max_w = W - 90
+    max_w = W - 160
     lines, cur = [], ""
     for word in T["tagline_text"].split():
         trial = f"{cur} {word}".strip()
@@ -61,13 +61,17 @@ def tagline():
             lines.append(cur)
             cur = word
     lines.append(cur)
-    h = 66 + 24 * len(lines)
-    body = "".join(text_path(GOTHIC, ln, 16, 0.5, 45, 74 + i * 24, "#CFD8FF") for i, ln in enumerate(lines))
-    title = text_path(JEDI, T["tagline_title"], 19, 4, 45, 42, YELLOW, max_w=max_w, extra='filter="url(#hg)"')
+    h = 70 + 24 * len(lines)
+    body = "".join(text_path(GOTHIC, ln, 16, 0.5, W / 2, 80 + i * 24, "#CFD8FF", "middle") for i, ln in enumerate(lines))
+    tw = text_width(JEDI, T["tagline_title"], 19, 4)
+    x0 = (W - (30 + tw)) / 2          # icone + titulo centralizados como um bloco so
+    title = text_path(JEDI, T["tagline_title"], 19, 4, x0 + 30, 44, YELLOW, extra='filter="url(#hg)"')
+    icon = (f'<g transform="translate({x0 + 11:.1f} 0)"><path d="M0 26l8 4.6v9.2L0 44.4l-8-4.6v-9.2z" fill="none" stroke="{CYAN}" stroke-width="1.5"/>'
+            f'<circle cx="0" cy="35.2" r="2.3" fill="{CYAN}"/></g>')
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" aria-label="{escape(T["alt_tagline"])}">
 <rect width="{W}" height="{h}" rx="12" fill="url(#hb)"/>{DEFS}
 <rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="12" fill="none" stroke="{YELLOW}" stroke-opacity="0.35"/>
-<path d="M22 24l8 4.6v9.2L22 42.4l-8-4.6v-9.2z" fill="none" stroke="{CYAN}" stroke-width="1.5"/><circle cx="22" cy="33.2" r="2.3" fill="{CYAN}"/>
+{icon}
 {title}
 {body}
 </svg>
