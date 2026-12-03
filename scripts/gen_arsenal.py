@@ -37,7 +37,8 @@ W = 900
 ROW_H = 112
 TOP = 20
 H = TOP + ROW_H * len(BANDS) + 18
-LABEL_W = 170
+LABEL_W = 214
+TITLE_W = LABEL_W - 8 - 28 - 16  # largura maxima do titulo da faixa: nao cruza a linha divisoria nem encosta nos icones
 SLOT = 96
 R = 33  # raio do hexagono
 
@@ -76,13 +77,13 @@ def build():
     for b, (title, color, items) in enumerate(BANDS):
         y0 = TOP + b * ROW_H
         cy = y0 + 46
-        rows.append(f'<path transform="translate(28 {cy + 5})" fill="{color}" d="{outline(JEDI, title, 20, 2).replace("M", "M", 1)}"/>')
+        rows.append(f'<path transform="translate(28 {cy + 5})" fill="{color}" d="{outline(JEDI, title, 20, 2, max_w=TITLE_W)}"/>')
         # outline() centraliza em x=0: reposiciona alinhado a esquerda
         rows[-1] = rows[-1].replace(f'translate(28 {cy + 5})', f'translate({28 + _w(title) / 2} {cy + 5})')
         rows.append(f'<line x1="{LABEL_W - 8}" y1="{y0 + 8}" x2="{LABEL_W - 8}" y2="{y0 + ROW_H - 14}" stroke="{color}" stroke-opacity="0.35"/>')
         if b:
             rows.append(f'<line x1="24" y1="{y0 - 2}" x2="{W - 24}" y2="{y0 - 2}" stroke="#2a3a6b" stroke-opacity="0.6" stroke-dasharray="3 6"/>')
-        avail = W - LABEL_W - 24
+        avail = W - LABEL_W - 24 - 30  # folga na borda direita
         # itens soltos ou pares [linguagem, framework]: o par fica junto, ligado por uma linha
         flat = []
         for it in items:
@@ -90,7 +91,7 @@ def build():
             for j, x in enumerate(grupo):
                 flat.append((x, j > 0, j == 0 and len(grupo) > 1 or False))
         ngap = sum(1 for _, em_par, _ in flat if not em_par) - 1
-        gap = 14
+        gap = 24
         slot = min(SLOT, (avail - gap * ngap) / len(flat))
         total = len(flat) * slot + gap * ngap
         x = LABEL_W + 24 + (avail - total) / 2 + slot / 2
@@ -99,7 +100,9 @@ def build():
             if anterior is not None:
                 x += gap if not em_par else 0
             if em_par:
-                rows.append(f'<line x1="{x - slot + R + 4:.1f}" y1="{cy}" x2="{x - R - 4:.1f}" y2="{cy}" stroke="{color}" stroke-opacity="0.55" stroke-dasharray="3 3"/>')
+                # contorno suave que abraça a linguagem e o seu framework
+                px0, px1 = anterior - R - 10, x + R + 10
+                rows.append(f'<rect x="{px0:.1f}" y="{cy - R - 8}" width="{px1 - px0:.1f}" height="{2 * R + 36}" rx="16" fill="{color}" fill-opacity="0.045" stroke="{color}" stroke-opacity="0.32"/>')
             rows.append(tile(x, cy, slug, name, color, n))
             n += 1
             anterior = x
@@ -155,8 +158,10 @@ def gradients():
 
 
 def _w(title):
+    """Largura do titulo ja reduzida para caber na coluna dos rotulos (mesma conta do outline com max_w)."""
     from gen_static import text_width
-    return text_width(JEDI, title, 20, 2)
+    size = min(20, 20 * TITLE_W / text_width(JEDI, title, 20, 2))
+    return text_width(JEDI, title, size, 2)
 
 
 if __name__ == "__main__":
