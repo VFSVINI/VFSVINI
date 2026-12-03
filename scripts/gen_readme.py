@@ -24,7 +24,6 @@ def build():
 
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="{T["alt_linkedin"]}" src="{RAW}/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="{T["alt_followers"]}" src="{RAW}/badge-followers.svg"/></a>
-<a href="https://github.com/VFSVINI/meridian-wealth"><img alt="{T["alt_mission"]}" src="{RAW}/badge-mission.svg"/></a>
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
@@ -67,17 +66,6 @@ def build():
 
 <p align="center">
   <img alt="{T["alt_ladder"]}" src="{RAW}/ladder.svg" width="100%"/>
-</p>
-
-{DIV}
-
-{heading("missions")}
-
-<p align="center">
-  <a href="https://github.com/VFSVINI/meridian-wealth"><img alt="meridian-wealth" src="{RAW}/mission-1.svg" width="49%"/></a>
-  <a href="https://github.com/VFSVINI/FleetTrack-Realtime"><img alt="FleetTrack-Realtime" src="{RAW}/mission-2.svg" width="49%"/></a>
-  <a href="https://github.com/VFSVINI/Vortex-Engine"><img alt="Vortex-Engine" src="{RAW}/mission-3.svg" width="49%"/></a>
-  <a href="https://github.com/VFSVINI/heloc-streamlit"><img alt="heloc-streamlit" src="{RAW}/mission-4.svg" width="49%"/></a>
 </p>
 
 {DIV}

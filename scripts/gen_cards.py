@@ -12,7 +12,6 @@ from fontkit import GOTHIC, JEDI, text_path, text_width
 
 OUT = gs.OUT
 YELLOW, BLUE, GREEN, RED = "#FFE81F", "#4BD5EE", "#4CFF4C", "#FF5A5A"
-MISSIONS = ["meridian-wealth", "FleetTrack-Realtime", "Vortex-Engine", "heloc-streamlit"]
 
 
 def frame(w, h, title, inner, uid):
@@ -191,7 +190,6 @@ def pill(slug, label, value, color, aria):
 def badges(d):
     pill("linkedin", T["badge_contact"], "LINKEDIN", GREEN, T["alt_linkedin"])
     pill("followers", T["badge_followers"], str(d["followers"]), YELLOW, f"{d['followers']} {T['alt_followers'].lower()}")
-    pill("mission", T["badge_mission"], "MERIDIAN-WEALTH", RED, T["alt_mission"])
 
 
 def wrap(text, font, size, spacing, max_w, max_lines=2):
@@ -210,26 +208,6 @@ def wrap(text, font, size, spacing, max_w, max_lines=2):
     return lines
 
 
-REPO_Q = "query($o:String!,$n:String!){repository(owner:$o,name:$n){name description primaryLanguage{name color} stargazerCount}}"
-
-
-def missions():
-    for i, name in enumerate(MISSIONS):
-        r = gs.gql(REPO_Q, o=gs.USER, n=name)["repository"]
-        desc = T["mission_blurbs"].get(name) or r["description"] or T["mission_fallback"]
-        lang = r["primaryLanguage"] or {"name": "Unknown", "color": "#8b949e"}
-        w, h = 440, 132
-        inner = [text_path(JEDI, r["name"].upper(), 17, 2, 26, 44, YELLOW, max_w=w - 52)]
-        for n, line in enumerate(wrap(desc, GOTHIC, 14, 0.6, w - 52)):
-            inner.append(text_path(GOTHIC, line, 14, 0.6, 26, 72 + n * 20, "#cfd8ff"))
-        inner.append(f'<circle cx="32" cy="114" r="5" fill="{lang["color"]}"/>')
-        inner.append(text_path(GOTHIC, lang["name"].upper(), 12, 1.5, 44, 118, "#8ea3d6"))
-        star = "M0 -6L1.8 -1.9 6.2 -1.7 2.8 1.1 3.9 5.4 0 3 -3.9 5.4 -2.8 1.1 -6.2 -1.7 -1.8 -1.9Z"
-        inner.append(f'<path transform="translate({w - 74} 113)" d="{star}" fill="#ffb347"/>')
-        inner.append(text_path(GOTHIC, str(r["stargazerCount"]), 13, 0.5, w - 60, 118, "#ffffff"))
-        (OUT / f"mission-{i + 1}.svg").write_text(frame(w, h, f"{T['badge_mission'].title()}: {r['name']}", "\n".join(inner), f"m{i}"), encoding="utf-8")
-
-
 if __name__ == "__main__":
     data = gs.collect()
     xp = gs.xp_of(data)
@@ -238,5 +216,4 @@ if __name__ == "__main__":
     ladder(data)
     card_galaxy(data)
     badges(data)
-    missions()
     print("cards:", ", ".join(sorted(p.name for p in OUT.glob("*.svg"))))
