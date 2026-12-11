@@ -12,7 +12,7 @@ TEXTS = {
     "pt": {
         "intro1": "Há muito tempo, numa galáxia",
         "intro2": "muito, muito distante....",
-        "logo_sub": "BACKEND & FULL STACK",
+        "logo_sub": "FULL STACK",
         "crawl": [
             ("EPISÓDIO IX", "head"),
             ("O LEGADO CONTRA-ATACA", "title"),
@@ -87,7 +87,7 @@ TEXTS = {
         "tx_signal": "SINAL FORTE",
         "tx_rows": [
             ("NOME", "Vinícius França"),
-            ("CARGO", "Desenvolvedor Backend e Full Stack"),
+            ("CARGO", "Desenvolvedor Full Stack"),
             ("STACK", "Java · Spring Boot · Go · C# · PostgreSQL"),
             ("FOCO", "Clean Architecture · Eventos"),
             ("PRÁTICAS", "Testes automatizados · Docker · CI/CD"),
@@ -114,9 +114,9 @@ TEXTS = {
         "badge_followers": "ALIADOS DA REBELIÃO",
         "badge_mission": "MISSÃO ATUAL",
         "badge_contact": "CONTATO",
-        "tagline_title": "DESENVOLVEDOR BACKEND",
+        "tagline_title": "DESENVOLVEDOR FULL STACK",
         "tagline_text": "Construo sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados.",
-        "alt_tagline": "Desenvolvedor Backend. Constrói sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados.",
+        "alt_tagline": "Desenvolvedor Full Stack. Constrói sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados.",
         "mission_blurbs": {
             "meridian-wealth": "Gestão de patrimônio com análise quantitativa e geolocalização de ativos reais. Java 21 e Spring Boot.",
             "FleetTrack-Realtime": "Telemetria de frota em tempo real em Go: RabbitMQ, geofences, TimescaleDB e dashboard web.",
@@ -126,11 +126,11 @@ TEXTS = {
         "footer_title": "QUE A FORÇA ESTEJA COM VOCÊ",
         "quote_who_prefix": "",
         # textos alternativos (acessibilidade) usados no README e nos SVGs
-        "alt_crawl": "Há muito tempo, numa galáxia muito, muito distante... Vinícius França, Backend e Full Stack",
+        "alt_crawl": "Há muito tempo, numa galáxia muito, muito distante... Vinícius França, Full Stack",
         "alt_divider": "Duelo de sabres de luz",
         "alt_followers": "Seguidores",
         "alt_mission": "Missão atual: meridian-wealth",
-        "alt_transmission": "Transmissão recebida: Vinícius França, desenvolvedor Backend e Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture e eventos",
+        "alt_transmission": "Transmissão recebida: Vinícius França, desenvolvedor Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture e eventos",
         "alt_duel": "Quatro duelos de sabre ao mesmo tempo, com a câmera cortando entre eles: Obi-Wan Kenobi contra Darth Vader, Mestre Yoda contra o Imperador Palpatine, Mace Windu contra Darth Maul e Anakin Skywalker contra Darth Tyranus, com stormtroopers atacando os Jedi, empurrões da Força e Vader sufocando um soldado, com a guerra no céu ao fundo (Star Destroyers, TIEs, X-Wings e a Millennium Falcon). Depois, um ato de sessenta segundos para cada duelo: Mestre Yoda contra o Imperador no Senado com Raio da Força devolvido pelo sabre, Darth Vader sufocando Obi-Wan em Mustafar, o sabre duplo de Darth Maul girando contra Mace Windu e Anakin contra Tyranus sob raios, todos com choques de Forças e objetos arremessados",
         "h_film": "O FILME: 2 MINUTOS DE BATALHA",
         "poster_title": "ASSISTIR AO FILME",
@@ -149,7 +149,7 @@ TEXTS = {
     "en": {
         "intro1": "A long time ago in a galaxy",
         "intro2": "far, far away....",
-        "logo_sub": "BACKEND & FULL STACK",
+        "logo_sub": "FULL STACK",
         "crawl": [
             ("EPISODE IX", "head"),
             ("THE LEGACY STRIKES BACK", "title"),
@@ -225,7 +225,7 @@ TEXTS = {
         "tx_signal": "SIGNAL STRONG",
         "tx_rows": [
             ("NAME", "Vinícius França"),
-            ("ROLE", "Backend & Full Stack Developer"),
+            ("ROLE", "Full Stack Developer"),
             ("STACK", "Java · Spring Boot · Go · C# · PostgreSQL"),
             ("FOCUS", "Clean Architecture · Events"),
             ("PRACTICES", "Automated tests · Docker · CI/CD"),
@@ -252,9 +252,9 @@ TEXTS = {
         "badge_followers": "ALLIES OF THE REBELLION",
         "badge_mission": "CURRENT MISSION",
         "badge_contact": "CONTACT",
-        "tagline_title": "BACKEND DEVELOPER",
+        "tagline_title": "FULL STACK DEVELOPER",
         "tagline_text": "I build event-driven systems with Java, Spring Boot and Go, with layered architecture enforced by automated tests.",
-        "alt_tagline": "Backend developer. Builds event-driven systems with Java, Spring Boot and Go, with layered architecture enforced by automated tests.",
+        "alt_tagline": "Full Stack developer. Builds event-driven systems with Java, Spring Boot and Go, with layered architecture enforced by automated tests.",
         "mission_blurbs": {
             "meridian-wealth": "Wealth management with quantitative analysis and real-asset geolocation. Java 21 and Spring Boot.",
             "FleetTrack-Realtime": "Real-time fleet telemetry in Go: RabbitMQ, geofences, TimescaleDB and a web dashboard.",
@@ -263,11 +263,11 @@ TEXTS = {
         "mission_fallback": "No briefing yet. A mission still hiding in the shadows.",
         "footer_title": "MAY THE FORCE BE WITH YOU",
         "quote_who_prefix": "",
-        "alt_crawl": "A long time ago in a galaxy far, far away... Vinícius França, Backend and Full Stack",
+        "alt_crawl": "A long time ago in a galaxy far, far away... Vinícius França, Full Stack",
         "alt_divider": "Lightsaber duel divider",
         "alt_followers": "Followers",
         "alt_mission": "Current mission: meridian-wealth",
-        "alt_transmission": "Incoming transmission: Vinícius França, Backend and Full Stack developer in Recife; Java, Spring Boot, Go and C#; focus on Clean Architecture and events",
+        "alt_transmission": "Incoming transmission: Vinícius França, Full Stack developer in Recife; Java, Spring Boot, Go and C#; focus on Clean Architecture and events",
         "alt_duel": "Four lightsaber duels at once, with the camera cutting between them: Obi-Wan Kenobi against Darth Vader, Master Yoda against Emperor Palpatine, Mace Windu against Darth Maul and Anakin Skywalker against Darth Tyranus, with stormtroopers attacking the Jedi, Force pushes and Vader choking a soldier, with the space war raging in the background (Star Destroyers, TIEs, X-Wings and the Millennium Falcon). Then a sixty-second act for each duel: Master Yoda against the Emperor in the Senate with Force lightning returned by the saber, Darth Vader choking Obi-Wan on Mustafar, Darth Maul's spinning double saber against Mace Windu and Anakin against Tyranus under lightning, all with clashes of Forces and hurled objects",
         "h_film": "THE FILM: 2 MINUTES OF BATTLE",
         "poster_title": "WATCH THE FILM",
