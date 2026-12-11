@@ -51,7 +51,7 @@
 </p>
 
 <p align="center">
-  <img alt="Escada de patentes do mais fraco ao mais poderoso: Anakin Skywalker, Darth Maul, Obi-Wan Kenobi, Darth Tyranus, Luke Skywalker, Mace Windu, Darth Vader, Darth Sidious e Yoda" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/ladder.svg" width="100%"/>
+  <img alt="Escala de patentes de Padawan a Grão-Mestre: Anakin Skywalker, Darth Maul, Obi-Wan Kenobi, Darth Tyranus, Luke Skywalker, Mace Windu, Darth Vader, Darth Sidious e Yoda" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/ladder.svg" width="100%"/>
 </p>
 
 <div align="center">
