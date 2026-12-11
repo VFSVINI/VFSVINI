@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/crawl.svg" alt="Há muito tempo, numa galáxia muito, muito distante... Vinícius França, Backend e Full Stack" width="100%"/>
+<img src="assets/crawl.svg" alt="Há muito tempo, numa galáxia muito, muito distante... Vinícius França, Full Stack" width="100%"/>
 
 <br/>
 
-<img src="assets/tagline.svg" alt="Desenvolvedor Backend. Constrói sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados." width="100%"/>
+<img src="assets/tagline.svg" alt="Desenvolvedor Full Stack. Constrói sistemas orientados a eventos com Java, Spring Boot e Go, com arquitetura em camadas verificada por testes automatizados." width="100%"/>
 
 <a href="https://www.linkedin.com/in/vfsvini/"><img alt="LinkedIn de Vinícius França" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-linkedin.svg"/></a>
 <a href="https://github.com/VFSVINI?tab=followers"><img alt="Seguidores" src="https://raw.githubusercontent.com/VFSVINI/VFSVINI/output/badge-followers.svg"/></a>
@@ -16,7 +16,7 @@
 <h2 align="center"><img src="assets/h-transmission.svg" alt="Transmissão Recebida" width="100%"/></h2>
 
 <p align="center">
-  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, desenvolvedor Backend e Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture e eventos" width="100%"/>
+  <img src="assets/transmission.svg" alt="Transmissão recebida: Vinícius França, desenvolvedor Full Stack em Recife; Java, Spring Boot, Go e C#; foco em Clean Architecture e eventos" width="100%"/>
 </p>
 
 <div align="center">
