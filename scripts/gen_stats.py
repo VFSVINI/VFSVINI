@@ -89,7 +89,7 @@ def collect():
     }
 
 
-# Escada de poder, do mais fraco ao mais poderoso, intercalando os dois lados da Forca.
+# Escala de patentes, do Padawan ao Grao-Mestre, intercalando os dois lados da Forca.
 # (xp minimo, patente, personagem, lado)
 RANKS = [
     (0, "PADAWAN", "ANAKIN SKYWALKER", "light"),

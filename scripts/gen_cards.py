@@ -96,7 +96,7 @@ def card_rank(d):
 
 
 def ladder(d):
-    """Escada de patentes: do mais fraco ao mais poderoso, com a posicao atual destacada."""
+    """Escala de patentes, da menor ao Grao-Mestre, com a posicao atual destacada."""
     xp = gs.xp_of(d)
     cur = gs.rank_of(xp)[0]
     n = len(gs.RANKS)
